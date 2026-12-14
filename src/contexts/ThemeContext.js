@@ -1,45 +1,37 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect } from "react";
 
 const ThemeContext = createContext();
 
 export const useTheme = () => {
   const context = useContext(ThemeContext);
   if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
+    throw new Error("useTheme must be used within a ThemeProvider");
   }
   return context;
 };
 
 export const ThemeProvider = ({ children }) => {
   const [isDarkMode, setIsDarkMode] = useState(() => {
-    // Check localStorage first, then default to dark mode
-    const savedTheme = localStorage.getItem('sanwo-theme');
-    if (savedTheme) {
-      return savedTheme === 'dark';
-    }
-    return true; // Default to dark mode
+    const savedTheme = localStorage.getItem("sanwo-theme");
+    if (savedTheme) return savedTheme === "dark";
+    return false; // light default to match redesign
   });
 
   useEffect(() => {
-    // Save theme preference to localStorage
-    localStorage.setItem('sanwo-theme', isDarkMode ? 'dark' : 'light');
-
-    // Apply theme to document
-    document.documentElement.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
+    localStorage.setItem("sanwo-theme", isDarkMode ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", isDarkMode ? "dark" : "light");
   }, [isDarkMode]);
 
-  const toggleTheme = () => {
-    setIsDarkMode(prev => !prev);
-  };
-
-  const value = {
-    isDarkMode,
-    toggleTheme,
-    theme: isDarkMode ? 'dark' : 'light'
-  };
+  const toggleTheme = () => setIsDarkMode((prev) => !prev);
 
   return (
-    <ThemeContext.Provider value={value}>
+    <ThemeContext.Provider
+      value={{
+        isDarkMode,
+        toggleTheme,
+        theme: isDarkMode ? "dark" : "light",
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );

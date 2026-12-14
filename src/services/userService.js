@@ -8,9 +8,10 @@ const nextOfKinEndPoint = "/users/nextofkin";
 
 export function register(user) {
   return http.post(registerApiEndpoint, {
-    username: user.username,
     email: user.email,
     password: user.password,
+    name: user.name || undefined,
+    username: user.username || undefined,
   });
 }
 

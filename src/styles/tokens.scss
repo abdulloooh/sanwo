@@ -1,0 +1,101 @@
+:root {
+  --sanwo-green: #1f7a54;
+  --sanwo-green-hover: #196446;
+  --sanwo-green-soft: #e8f5ef;
+  --sanwo-green-mint: #b8e6cf;
+  --sanwo-green-text: #1f7a54;
+
+  --purple: #7c6bc4;
+  --purple-soft: #f0edf9;
+
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --warning: #d97706;
+  --warning-soft: #fffbeb;
+  --pending: #ea580c;
+  --pending-soft: #ffedd5;
+
+  --bg-page: #f4f6f5;
+  --bg-card: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-input: #ffffff;
+
+  --text-primary: #14181a;
+  --text-secondary: #667085;
+  --text-muted: #98a2b3;
+  --text-on-green: #ffffff;
+  --text-mint: #b8e6cf;
+
+  --border: #e4e7ec;
+  --border-strong: #d0d5dd;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-md: 0 4px 16px rgba(16, 24, 40, 0.08);
+  --shadow-lg: 0 12px 40px rgba(16, 24, 40, 0.12);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  --nav-height: 64px;
+  --sidebar-width: 260px;
+  --topbar-height: 56px;
+
+  --font: "DM Sans", "Segoe UI", sans-serif;
+  --font-display: "Fraunces", "Georgia", serif;
+
+  --primary: var(--sanwo-green);
+  --primary-hover: var(--sanwo-green-hover);
+  --bg-primary: var(--bg-page);
+  --bg-secondary: var(--bg-card);
+  --bg-tertiary: #eef1ef;
+  --border-color: var(--border);
+  --border-light: var(--border);
+  --shadow: rgba(16, 24, 40, 0.08);
+  --shadow-hover: rgba(16, 24, 40, 0.12);
+  --success: var(--sanwo-green);
+  --info: #0ea5e9;
+}
+
+[data-theme="dark"] {
+  --sanwo-green: #2d9a6a;
+  --sanwo-green-hover: #3aad78;
+  --sanwo-green-soft: #143528;
+  --sanwo-green-mint: #7dcea0;
+  --sanwo-green-text: #7dcea0;
+
+  --purple: #a78bfa;
+  --purple-soft: #2a2340;
+
+  --danger: #f87171;
+  --danger-soft: #3f1d1d;
+  --warning: #fbbf24;
+  --warning-soft: #3d2e12;
+  --pending: #fb923c;
+  --pending-soft: #3d2814;
+
+  --bg-page: #0f1412;
+  --bg-card: #1a211e;
+  --bg-elevated: #222b27;
+  --bg-input: #1a211e;
+
+  --text-primary: #e8eee9;
+  --text-secondary: #9aaba0;
+  --text-muted: #6b7c72;
+  --text-on-green: #ffffff;
+  --text-mint: #b8e6cf;
+
+  --border: #2a3530;
+  --border-strong: #3a4841;
+
+  --bg-primary: var(--bg-page);
+  --bg-secondary: var(--bg-card);
+  --bg-tertiary: #222b27;
+  --border-color: var(--border);
+  --border-light: var(--border);
+  --primary: var(--sanwo-green);
+  --primary-hover: var(--sanwo-green-hover);
+  --success: var(--sanwo-green);
+  --shadow: rgba(0, 0, 0, 0.35);
+  --shadow-hover: rgba(0, 0, 0, 0.45);
+}

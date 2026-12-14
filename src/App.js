@@ -2,55 +2,56 @@ import React from "react";
 import { Switch, Route, Redirect } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import NavbarNavGuest from "./components/common/navbarNavGuest";
-import Footer from "./components/common/Footer";
-import Body from "./components/body";
-import DebtForm from "./components/debtForm";
-import LoginForm from "./components/loginForm";
+import OverviewPage from "./components/overview/OverviewPage";
+import RecordsPage from "./components/records/RecordsPage";
+import SettingsPage from "./components/settings/SettingsPage";
+import DebtDetailPage from "./components/debt/DebtDetailPage";
+import DebtFormPage from "./components/debt/DebtFormPage";
+import AuthPage from "./components/auth/AuthPage";
+import Onboarding from "./components/onboarding/Onboarding";
 import forgetPasswordForm from "./components/forgetPasswordForm";
 import passwordReset from "./components/passwordReset";
 import Logout from "./components/logoutForm";
-import RegisterForm from "./components/registerForm";
-import NextOfKinForm from "./components/nextOfKinForm";
-import Settings from "./components/settings";
 import ProtectedRoute from "./components/common/protectedRoute";
 import NotFound from "./components/notFound";
 import authService from "./services/authService";
 import "react-toastify/dist/ReactToastify.css";
 import "./styles/App.scss";
+import "./styles/shell.scss";
+
+function RootRedirect() {
+  if (authService.isLoggedIn()) return <Redirect to="/" />;
+  if (localStorage.getItem("sanwo-onboarded") === "true") return <Redirect to="/login" />;
+  return <Redirect to="/onboarding" />;
+}
 
 function App() {
-  const username = authService.getCurrentUser() || "Sanwo";
-  const authPaths = ["/login", "/forgetpassword", "/register", "/password-reset"];
-  const isAuthPage = authPaths.some(path => window.location.pathname.includes(path));
-
   return (
     <ThemeProvider>
       <div className="app-content">
-        <ToastContainer />
-        <NavbarNavGuest
-          username={username}
-          neglect={authPaths}
-        />
+        <ToastContainer position="top-center" autoClose={3000} hideProgressBar />
         <Switch>
-          <Route path="/register" component={RegisterForm}></Route>
-          <Route path="/login" component={LoginForm}></Route>
-          <Route path="/forgetpassword" component={forgetPasswordForm}></Route>
-          <Route path="/password-reset" component={passwordReset}></Route>
-          <Route path="/logout" component={Logout}></Route>
+          <Route path="/onboarding" component={Onboarding} />
+          <Route path="/register" render={(props) => <AuthPage {...props} mode="register" />} />
+          <Route path="/login" render={(props) => <AuthPage {...props} mode="login" />} />
+          <Route path="/forgetpassword" component={forgetPasswordForm} />
+          <Route path="/password-reset" component={passwordReset} />
+          <Route path="/logout" component={Logout} />
 
-          <ProtectedRoute path="/debts/:id" component={DebtForm}></ProtectedRoute>
-          <ProtectedRoute path="/debts/new" component={DebtForm}></ProtectedRoute>
-          <ProtectedRoute path="/nextofkin" component={NextOfKinForm} />
-          <ProtectedRoute path="/settings" component={Settings}></ProtectedRoute>
-          <ProtectedRoute exact path="/" component={Body}></ProtectedRoute>
+          <ProtectedRoute path="/debts/new" component={DebtFormPage} />
+          <ProtectedRoute path="/debts/:id/edit" component={DebtFormPage} />
+          <ProtectedRoute path="/debts/:id" component={DebtDetailPage} />
+          <ProtectedRoute path="/records" component={RecordsPage} />
+          <ProtectedRoute path="/settings" component={SettingsPage} />
+          <ProtectedRoute path="/nextofkin" component={SettingsPage} />
+          <ProtectedRoute exact path="/" component={OverviewPage} />
 
-          <Redirect path="/debts" to="/" />
+          <Redirect path="/debts" to="/records" />
 
           <Route path="/not-found" component={NotFound} />
-          <Redirect to="not-found" />
+          <Route exact path="/welcome" component={RootRedirect} />
+          <Redirect to="/not-found" />
         </Switch>
-        {!isAuthPage && <Footer />}
       </div>
     </ThemeProvider>
   );

@@ -2,71 +2,93 @@ import React from "react";
 import Joi from "joi-browser";
 import { Link, Redirect } from "react-router-dom";
 import { trackPromise } from "react-promise-tracker";
-
 import authService from "../services/authService";
 import { forgetPassword } from "../services/userService";
-import Container from "./common/Container";
 import Form from "./common/form";
-
-import styles from "./../styles/Container.module.scss";
+import "../styles/auth.scss";
 
 class ForgetPassword extends Form {
   state = {
-    data: { username: "", email: "" },
+    data: { email: "" },
     errors: {},
     mailSent: "",
   };
 
   schema = {
-    username: Joi.string().min(3).max(25).required().label("username"),
-    email: Joi.string()
-      .email({ minDomainSegments: 2 })
-      .required()
-      .label("email"),
+    email: Joi.string().email({ minDomainSegments: 2 }).required().label("Email"),
   };
 
   async doSubmit() {
-    //call the server
     try {
       await trackPromise(forgetPassword(this.state.data));
       this.setState({
         mailSent:
-          "If your details are right, A link has been sent to your registered email, kindly follow the link to reset your password",
-        data: {},
+          "If your details are right, a link has been sent to your email. Follow it to reset your password.",
+        data: { email: "" },
       });
     } catch (ex) {
       if (ex.response && ex.response.status === 400) {
         const errors = { ...this.state.errors };
-        errors.username = ex.response.data;
+        errors.email = ex.response.data;
         this.setState({ errors });
       }
     }
   }
 
   render() {
-    if (authService.getCurrentUser()) return <Redirect to="/" />;
+    if (authService.isLoggedIn()) return <Redirect to="/" />;
 
     return (
-      <Container>
-        {this.state.mailSent && (
-          <div className="alert alert-danger">{this.state.mailSent}</div>
-        )}
-
-        <form onSubmit={this.handleSubmit} className={styles.Form}>
-          <h2>
-            <Link to="/login">SANWO</Link>
-          </h2>
-
-
-          {this.renderInput("Username", "username", "enter username")}
-
-          {this.renderInput("Email", "email", "enter email", "email")}
-
-          {this.renderButton("Submit")}
-
-          <hr />
-        </form>
-      </Container>
+      <div className="auth-page">
+        <div className="auth-card">
+          <Link to="/login" className="auth-card__logo">
+            <span className="sanwo-logo-mark" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            sanwo<span className="dot">.</span>
+          </Link>
+          <div className="auth-card__tag">Reset your password</div>
+          {this.state.mailSent && (
+            <div
+              style={{
+                background: "var(--sanwo-green-soft)",
+                color: "var(--sanwo-green-text)",
+                padding: "0.75rem",
+                borderRadius: "8px",
+                marginBottom: "1rem",
+                fontSize: "0.9rem",
+                textAlign: "left",
+              }}
+            >
+              {this.state.mailSent}
+            </div>
+          )}
+          <form onSubmit={this.handleSubmit}>
+            <div className="sanwo-field">
+              <label className="sanwo-label">Email</label>
+              <input
+                className="sanwo-input"
+                name="email"
+                type="email"
+                value={this.state.data.email || ""}
+                onChange={this.handleChange}
+                placeholder="you@example.com"
+              />
+              {this.state.errors.email && (
+                <div className="sanwo-error">{this.state.errors.email}</div>
+              )}
+            </div>
+            <button type="submit" className="sanwo-btn sanwo-btn--primary sanwo-btn--block">
+              Send reset link
+            </button>
+          </form>
+          <div className="auth-footer">
+            <Link to="/login">Back to sign in</Link>
+          </div>
+        </div>
+      </div>
     );
   }
 }
