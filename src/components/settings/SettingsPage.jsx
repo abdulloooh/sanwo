@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import { trackPromise } from "react-promise-tracker";
 import { toast } from "react-toastify";
+import { Link } from "react-router-dom";
 import {
   User,
   HeartHandshake,
@@ -14,6 +15,7 @@ import {
   X,
   AlertTriangle,
   Mail,
+  Shield,
 } from "lucide-react";
 import AppShell from "../layout/AppShell";
 import NeedsEmailBanner from "../common/NeedsEmailBanner";
@@ -543,6 +545,17 @@ class SettingsPage extends Component {
               </span>
               <ChevronRight size={18} color="var(--text-muted)" />
             </button>
+
+            <Link to="/privacy" className="settings-row">
+              <span className="icon">
+                <Shield size={18} />
+              </span>
+              <span className="body">
+                <p className="title">Privacy policy</p>
+                <p className="sub">How Sanwo handles your data</p>
+              </span>
+              <ChevronRight size={18} color="var(--text-muted)" />
+            </Link>
 
             <div className="settings-row" style={{ cursor: "default" }}>
               <span className="icon">

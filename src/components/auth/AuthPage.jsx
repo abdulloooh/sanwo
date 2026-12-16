@@ -263,6 +263,9 @@ class AuthPage extends Component {
                 </button>
               </>
             )}
+            <div style={{ marginTop: "0.85rem" }}>
+              <Link to="/privacy">Privacy policy</Link>
+            </div>
           </div>
         </div>
       </div>

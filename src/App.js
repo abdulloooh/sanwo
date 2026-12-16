@@ -14,6 +14,7 @@ import passwordReset from "./components/passwordReset";
 import Logout from "./components/logoutForm";
 import ProtectedRoute from "./components/common/protectedRoute";
 import NotFound from "./components/notFound";
+import PrivacyPage from "./components/privacy/PrivacyPage";
 import authService from "./services/authService";
 import "react-toastify/dist/ReactToastify.css";
 import "./styles/App.scss";
@@ -32,6 +33,7 @@ function App() {
         <ToastContainer position="top-center" autoClose={3000} hideProgressBar />
         <Switch>
           <Route path="/onboarding" component={Onboarding} />
+          <Route path="/privacy" component={PrivacyPage} />
           <Route path="/register" render={(props) => <AuthPage {...props} mode="register" />} />
           <Route path="/login" render={(props) => <AuthPage {...props} mode="login" />} />
           <Route path="/forgetpassword" component={forgetPasswordForm} />
