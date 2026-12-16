@@ -503,7 +503,8 @@ class SettingsPage extends Component {
         <p style={{ color: "var(--text-secondary)" }}>
           On the due date, we email you a list of records that are due. If you added the other
           person&apos;s email to a record, we also send them one reminder that day. You can preview
-          it from the record&apos;s page. Records without their email stay private to you.
+          that reminder from the add/edit form when their email is set. Records without their email
+          stay private to you.
         </p>
       );
     }

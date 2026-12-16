@@ -3,12 +3,17 @@ import { trackPromise } from "react-promise-tracker";
 import { toast } from "react-toastify";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, MessageSquare, X } from "lucide-react";
 import Joi from "joi-browser";
 import AppShell from "../layout/AppShell";
 import PendingButton from "../common/PendingButton";
 import PageLoading from "../common/PageLoading";
-import { getDebt, saveDebt, updateDebt } from "../../services/debtService";
+import {
+  getDebt,
+  saveDebt,
+  updateDebt,
+  previewReminderEmail,
+} from "../../services/debtService";
 import "../../styles/debt-detail.scss";
 
 class DebtFormPage extends Component {
@@ -27,12 +32,17 @@ class DebtFormPage extends Component {
     loading: false,
     saving: false,
     isEdit: false,
+    reminding: false,
+    showReminder: false,
+    reminderSubject: "",
+    reminderBody: "",
+    previewError: "",
   };
 
   schema = {
     _id: Joi.string().alphanum().optional(),
     name: Joi.string().min(1).max(128).required().label("Name"),
-    description: Joi.string().min(3).max(1024).allow("").label("Description"),
+    description: Joi.string().allow("").optional().label("Description"),
     amount: Joi.number().integer().min(1).required().label("Amount"),
     dateIncurred: Joi.date().required().label("Date incurred"),
     dateDue: Joi.date().required().label("Date due"),
@@ -93,15 +103,55 @@ class DebtFormPage extends Component {
   };
 
   handleChange = ({ currentTarget: input }) => {
-    if (this.state.saving) return;
+    if (this.state.saving || this.state.reminding) return;
     const data = { ...this.state.data };
     data[input.name] = input.value;
-    this.setState({ data });
+    this.setState({ data, previewError: "" });
+  };
+
+  openReminder = async () => {
+    if (this.state.reminding || this.state.saving) return;
+    const { data } = this.state;
+    const partyEmail = (data.partyEmail || "").trim();
+    if (!partyEmail) return;
+
+    this.setState({ reminding: true, previewError: "", formError: "" });
+    try {
+      const amount = Number(data.amount) || 0;
+      const { data: preview } = await trackPromise(
+        previewReminderEmail({
+          name: data.name,
+          description: (data.description || "").trim(),
+          amount,
+          remaining: amount,
+          dateDue: data.dateDue,
+          status: data.status,
+          partyEmail,
+        })
+      );
+      const subject =
+        (preview && (preview.subject || preview.title)) || "Reminder preview";
+      const body =
+        (preview &&
+          (preview.body || preview.html || preview.preview || preview.message || preview.text)) ||
+        "";
+      this.setState({
+        reminding: false,
+        showReminder: true,
+        reminderSubject: subject,
+        reminderBody: typeof body === "string" ? body : JSON.stringify(body),
+      });
+    } catch (ex) {
+      this.setState({
+        reminding: false,
+        previewError: (ex.response && ex.response.data) || "Preview failed",
+      });
+    }
   };
 
   handleSubmit = async (e) => {
     e.preventDefault();
-    if (this.state.saving) return;
+    if (this.state.saving || this.state.reminding) return;
 
     const errors = this.validate();
     this.setState({ errors: errors || {}, formError: "" });
@@ -118,7 +168,7 @@ class DebtFormPage extends Component {
     const payload = {
       _id: data._id,
       name: data.name,
-      description: data.description,
+      description: (data.description || "").trim(),
       amount: Number(data.amount),
       dateIncurred: data.dateIncurred,
       dateDue: data.dateDue,
@@ -141,7 +191,21 @@ class DebtFormPage extends Component {
   };
 
   render() {
-    const { data, errors, formError, isEdit, loading, saving } = this.state;
+    const {
+      data,
+      errors,
+      formError,
+      isEdit,
+      loading,
+      saving,
+      reminding,
+      showReminder,
+      reminderSubject,
+      reminderBody,
+      previewError,
+    } = this.state;
+    const busy = saving || reminding;
+    const hasPartyEmail = Boolean((data.partyEmail || "").trim());
 
     return (
       <AppShell>
@@ -151,7 +215,7 @@ class DebtFormPage extends Component {
             className="sanwo-btn sanwo-btn--ghost"
             style={{ marginBottom: "0.75rem", paddingLeft: 0 }}
             onClick={() => this.props.history.goBack()}
-            disabled={saving}
+            disabled={busy}
           >
             <ArrowLeft size={16} /> Back
           </button>
@@ -171,7 +235,7 @@ class DebtFormPage extends Component {
                   type="button"
                   className={data.status === "cr" ? "active" : ""}
                   aria-pressed={data.status === "cr"}
-                  disabled={saving}
+                  disabled={busy}
                   onClick={() => this.setState({ data: { ...data, status: "cr" } })}
                 >
                   Owed to me
@@ -180,7 +244,7 @@ class DebtFormPage extends Component {
                   type="button"
                   className={data.status === "dr" ? "active" : ""}
                   aria-pressed={data.status === "dr"}
-                  disabled={saving}
+                  disabled={busy}
                   onClick={() => this.setState({ data: { ...data, status: "dr" } })}
                 >
                   Owed by me
@@ -195,7 +259,7 @@ class DebtFormPage extends Component {
                   value={data.name}
                   onChange={this.handleChange}
                   placeholder="Who is this with?"
-                  disabled={saving}
+                  disabled={busy}
                 />
                 {errors.name && <div className="sanwo-error">{errors.name}</div>}
               </div>
@@ -210,13 +274,13 @@ class DebtFormPage extends Component {
                   value={data.amount}
                   onChange={this.handleChange}
                   placeholder="0"
-                  disabled={saving}
+                  disabled={busy}
                 />
                 {errors.amount && <div className="sanwo-error">{errors.amount}</div>}
               </div>
 
               <div className="sanwo-field">
-                <label className="sanwo-label">Description</label>
+                <label className="sanwo-label">Description (optional)</label>
                 <textarea
                   className="sanwo-textarea"
                   name="description"
@@ -224,7 +288,7 @@ class DebtFormPage extends Component {
                   value={data.description}
                   onChange={this.handleChange}
                   placeholder="What was it for? (optional)"
-                  disabled={saving}
+                  disabled={busy}
                 />
                 {errors.description && (
                   <div className="sanwo-error">{errors.description}</div>
@@ -236,14 +300,14 @@ class DebtFormPage extends Component {
                 <DatePicker
                   selected={data.dateIncurred}
                   onChange={(date) =>
-                    !saving && this.setState({ data: { ...data, dateIncurred: date } })
+                    !busy && this.setState({ data: { ...data, dateIncurred: date } })
                   }
                   dateFormat="dd MMM yyyy"
                   showMonthDropdown
                   showYearDropdown
                   dropdownMode="select"
                   className="sanwo-input"
-                  disabled={saving}
+                  disabled={busy}
                 />
               </div>
 
@@ -252,14 +316,14 @@ class DebtFormPage extends Component {
                 <DatePicker
                   selected={data.dateDue}
                   onChange={(date) =>
-                    !saving && this.setState({ data: { ...data, dateDue: date } })
+                    !busy && this.setState({ data: { ...data, dateDue: date } })
                   }
                   dateFormat="dd MMM yyyy"
                   showMonthDropdown
                   showYearDropdown
                   dropdownMode="select"
                   className="sanwo-input"
-                  disabled={saving}
+                  disabled={busy}
                 />
                 {errors.dateDue && <div className="sanwo-error">{errors.dateDue}</div>}
               </div>
@@ -273,15 +337,32 @@ class DebtFormPage extends Component {
                   value={data.partyEmail}
                   onChange={this.handleChange}
                   placeholder="name@email.com"
-                  disabled={saving}
+                  disabled={busy}
                 />
                 <p className="sanwo-hint">
                   We&apos;ll email them one reminder on the due date. Leave blank to keep this
                   record private to you.
                 </p>
+                {hasPartyEmail && (
+                  <PendingButton
+                    type="button"
+                    className="sanwo-btn sanwo-btn--secondary"
+                    style={{ marginTop: "0.5rem" }}
+                    pending={reminding}
+                    disabled={busy && !reminding}
+                    idleLabel={
+                      <>
+                        <MessageSquare size={16} /> Preview reminder
+                      </>
+                    }
+                    pendingLabel="Loading preview…"
+                    onClick={this.openReminder}
+                  />
+                )}
                 {errors.partyEmail && (
                   <div className="sanwo-error">{errors.partyEmail}</div>
                 )}
+                {previewError && <div className="sanwo-error">{previewError}</div>}
               </div>
 
               {formError && <div className="sanwo-error">{formError}</div>}
@@ -289,12 +370,57 @@ class DebtFormPage extends Component {
                 type="submit"
                 className="sanwo-btn sanwo-btn--primary sanwo-btn--block"
                 pending={saving}
+                disabled={busy && !saving}
                 idleLabel={isEdit ? "Save changes" : "Add record"}
                 pendingLabel={isEdit ? "Saving changes…" : "Adding record…"}
               />
             </form>
           )}
         </div>
+
+        {showReminder && (
+          <div
+            className="sanwo-modal-backdrop"
+            onClick={() => this.setState({ showReminder: false })}
+          >
+            <div className="sanwo-modal" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                className="sanwo-icon-btn sanwo-modal__close"
+                onClick={() => this.setState({ showReminder: false })}
+                aria-label="Close"
+              >
+                <X size={18} />
+              </button>
+              <h3 style={{ marginTop: 0 }}>Reminder preview</h3>
+              <p
+                style={{
+                  margin: "0 0 0.75rem",
+                  fontWeight: 600,
+                  color: "var(--text-primary)",
+                }}
+              >
+                {reminderSubject}
+              </p>
+              <div
+                style={{
+                  background: "var(--bg-page)",
+                  padding: "1rem",
+                  borderRadius: "var(--radius-sm)",
+                  fontSize: "0.9rem",
+                  maxHeight: "50vh",
+                  overflow: "auto",
+                  whiteSpace: reminderBody.includes("<") ? "normal" : "pre-wrap",
+                }}
+                dangerouslySetInnerHTML={
+                  reminderBody.includes("<") ? { __html: reminderBody } : undefined
+                }
+              >
+                {!reminderBody.includes("<") ? reminderBody : null}
+              </div>
+            </div>
+          </div>
+        )}
       </AppShell>
     );
   }
