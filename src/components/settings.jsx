@@ -10,7 +10,7 @@ import { toast } from "react-toastify";
 class Settings extends Form {
   state = {
     data: {
-      username: "",
+      name: "",
       email: "",
       old_password: "",
       new_password: "",
@@ -22,7 +22,7 @@ class Settings extends Form {
   };
 
   schema = {
-    username: Joi.string().min(3).max(25).label("username"),
+    name: Joi.string().min(1).max(100).allow("").label("Name"),
     email: Joi.string().email({ minDomainSegments: 2 }).label("email"),
     old_password: Joi.string().min(5).max(255).label("Old Password"),
     new_password: Joi.string().min(5).max(255).label("New Password"),
@@ -48,8 +48,8 @@ class Settings extends Form {
     e.preventDefault();
     let errors = this.validate();
 
-    const { username, email, nextOfKin, backup1, backup2 } = this.state.data;
-    if (!username || !email || !nextOfKin || !backup1 || !backup2) {
+    const { name, email, nextOfKin, backup1, backup2 } = this.state.data;
+    if (!email || !nextOfKin || !backup1 || !backup2) {
       errors = {};
       errors.backup2 = "Please fill in all fields";
     }
@@ -58,7 +58,9 @@ class Settings extends Form {
     if (errors) return false;
 
     try {
-      await trackPromise(authService.updateUser({ username, email, nextOfKin, backup1, backup2 }));
+      await trackPromise(
+        authService.updateUser({ name, email, nextOfKin, backup1, backup2 })
+      );
 
       toast.success("Success");
 
@@ -68,7 +70,7 @@ class Settings extends Form {
     } catch (ex) {
       if (ex.response && ex.response.status === 406) {
         const errors = { ...this.state.errors };
-        errors.username = ex.response.data;
+        errors.email = ex.response.data;
         this.setState({ errors });
       } else {
         // console.log(ex.response);
@@ -166,7 +168,7 @@ class Settings extends Form {
             <FormWrapper onSubmit={this.doSubmit} className="settings-form">
               <div className="form-section">
                 <h5 className="form-section-title">Basic Information</h5>
-                {this.renderInput("Username", "username", "Enter your username", "text")}
+                {this.renderInput("Name", "name", "How should we address you?", "text")}
                 {this.renderInput("Email", "email", "Enter your email address", "email")}
               </div>
               

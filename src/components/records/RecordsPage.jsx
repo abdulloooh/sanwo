@@ -245,9 +245,11 @@ class RecordsPage extends Component {
               <Search size={16} />
               <input
                 className="sanwo-input"
+                type="search"
                 placeholder="Search by name or description..."
                 value={search}
                 onChange={this.onSearch}
+                aria-label="Search records by name or description"
               />
             </div>
             <div className="records-meta">

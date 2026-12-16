@@ -166,10 +166,11 @@ class DebtFormPage extends Component {
             <PageLoading label="Loading record…" />
           ) : (
             <form onSubmit={this.handleSubmit}>
-              <div className="direction-toggle">
+              <div className="direction-toggle" role="group" aria-label="Debt direction">
                 <button
                   type="button"
                   className={data.status === "cr" ? "active" : ""}
+                  aria-pressed={data.status === "cr"}
                   disabled={saving}
                   onClick={() => this.setState({ data: { ...data, status: "cr" } })}
                 >
@@ -178,6 +179,7 @@ class DebtFormPage extends Component {
                 <button
                   type="button"
                   className={data.status === "dr" ? "active" : ""}
+                  aria-pressed={data.status === "dr"}
                   disabled={saving}
                   onClick={() => this.setState({ data: { ...data, status: "dr" } })}
                 >

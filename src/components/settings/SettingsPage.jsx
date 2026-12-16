@@ -463,12 +463,17 @@ class SettingsPage extends Component {
             This permanently deletes your account. Type DELETE to confirm.
           </p>
           <div className="sanwo-field">
+            <label className="sanwo-label" htmlFor="delete-confirm">
+              Type DELETE to confirm
+            </label>
             <input
+              id="delete-confirm"
               className="sanwo-input"
               value={clearConfirm}
               disabled={saving}
               onChange={(e) => this.setState({ clearConfirm: e.target.value })}
               placeholder="DELETE"
+              aria-label="Type DELETE to confirm account deletion"
             />
           </div>
           <div className="settings-dialog-actions">

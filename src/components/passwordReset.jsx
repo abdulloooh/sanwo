@@ -84,7 +84,9 @@ class PasswordReset extends Form {
               <i />
               <i />
             </span>
-            sanwo<span className="dot">.</span>
+            <span>
+              sanwo<span className="dot">.</span>
+            </span>
           </Link>
           <div className="auth-card__tag">Create a new password</div>
           <form onSubmit={this.handleSubmit}>

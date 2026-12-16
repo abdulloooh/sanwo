@@ -19,13 +19,41 @@ class AuthPage extends Component {
   };
 
   loginSchema = {
-    identifier: Joi.string().email().required().label("Email"),
-    password: Joi.string().min(5).max(255).required().label("Password"),
+    identifier: Joi.string()
+      .email()
+      .required()
+      .label("Email")
+      .options({ language: { any: { empty: "!!Enter your email" }, string: { email: "!!Enter a valid email" } } }),
+    password: Joi.string()
+      .min(5)
+      .max(255)
+      .required()
+      .label("Password")
+      .options({
+        language: {
+          any: { empty: "!!Enter your password" },
+          string: { min: "!!Password must be at least 5 characters" },
+        },
+      }),
   };
 
   registerSchema = {
-    email: Joi.string().email().required().label("Email"),
-    password: Joi.string().min(5).max(255).required().label("Password"),
+    email: Joi.string()
+      .email()
+      .required()
+      .label("Email")
+      .options({ language: { any: { empty: "!!Enter your email" }, string: { email: "!!Enter a valid email" } } }),
+    password: Joi.string()
+      .min(5)
+      .max(255)
+      .required()
+      .label("Password")
+      .options({
+        language: {
+          any: { empty: "!!Enter your password" },
+          string: { min: "!!Password must be at least 5 characters" },
+        },
+      }),
     name: Joi.string().min(1).max(100).allow("").optional().label("Name"),
   };
 
@@ -133,7 +161,9 @@ class AuthPage extends Component {
               <i />
               <i />
             </span>
-            sanwo<span className="dot">.</span>
+            <span>
+              sanwo<span className="dot">.</span>
+            </span>
           </Link>
           <div className="auth-card__tag">Your money, accounted for.</div>
 
@@ -159,8 +189,11 @@ class AuthPage extends Component {
           {mode === "login" ? (
             <form onSubmit={this.submitLogin}>
               <div className="sanwo-field">
-                <label className="sanwo-label">Email</label>
+                <label className="sanwo-label" htmlFor="login-email">
+                  Email
+                </label>
                 <input
+                  id="login-email"
                   className="sanwo-input"
                   name="identifier"
                   type="email"
@@ -175,8 +208,11 @@ class AuthPage extends Component {
                 )}
               </div>
               <div className="sanwo-field">
-                <label className="sanwo-label">Password</label>
+                <label className="sanwo-label" htmlFor="login-password">
+                  Password
+                </label>
                 <input
+                  id="login-password"
                   className="sanwo-input"
                   name="password"
                   type="password"
@@ -187,7 +223,11 @@ class AuthPage extends Component {
                 />
                 {errors.password && <div className="sanwo-error">{errors.password}</div>}
               </div>
-              {formError && <div className="sanwo-error">{formError}</div>}
+              {formError && (
+                <div className="sanwo-error" role="alert">
+                  {formError}
+                </div>
+              )}
               <AuthSubmitButton
                 pending={submitting}
                 idleLabel="Sign in"
@@ -202,8 +242,11 @@ class AuthPage extends Component {
           ) : (
             <form onSubmit={this.submitRegister}>
               <div className="sanwo-field">
-                <label className="sanwo-label">Name</label>
+                <label className="sanwo-label" htmlFor="register-name">
+                  Name
+                </label>
                 <input
+                  id="register-name"
                   className="sanwo-input"
                   name="name"
                   value={reg.name}
@@ -217,8 +260,11 @@ class AuthPage extends Component {
                 </p>
               </div>
               <div className="sanwo-field">
-                <label className="sanwo-label">Email</label>
+                <label className="sanwo-label" htmlFor="register-email">
+                  Email
+                </label>
                 <input
+                  id="register-email"
                   className="sanwo-input"
                   name="email"
                   type="email"
@@ -231,8 +277,11 @@ class AuthPage extends Component {
                 {errors.email && <div className="sanwo-error">{errors.email}</div>}
               </div>
               <div className="sanwo-field">
-                <label className="sanwo-label">Password</label>
+                <label className="sanwo-label" htmlFor="register-password">
+                  Password
+                </label>
                 <input
+                  id="register-password"
                   className="sanwo-input"
                   name="password"
                   type="password"
@@ -243,7 +292,11 @@ class AuthPage extends Component {
                 />
                 {errors.password && <div className="sanwo-error">{errors.password}</div>}
               </div>
-              {formError && <div className="sanwo-error">{formError}</div>}
+              {formError && (
+                <div className="sanwo-error" role="alert">
+                  {formError}
+                </div>
+              )}
               <AuthSubmitButton
                 pending={submitting}
                 idleLabel="Create account"
@@ -252,23 +305,27 @@ class AuthPage extends Component {
             </form>
           )}
 
-          <div className="auth-or">OR</div>
-          <GoogleButton
-            disabled={submitting}
-            onPendingChange={(googlePending) => {
-              if (googlePending) this.setState({ submitting: true, formError: "" });
-            }}
-            onError={(msg) =>
-              this.setState({
-                formError: msg,
-                submitting: false,
-              })
-            }
-            onSuccess={() => {
-              localStorage.setItem("sanwo-onboarded", "true");
-              window.location = "/";
-            }}
-          />
+          {process.env.REACT_APP_GOOGLE_CLIENT_ID ? (
+            <>
+              <div className="auth-or">OR</div>
+              <GoogleButton
+                disabled={submitting}
+                onPendingChange={(googlePending) => {
+                  if (googlePending) this.setState({ submitting: true, formError: "" });
+                }}
+                onError={(msg) =>
+                  this.setState({
+                    formError: msg,
+                    submitting: false,
+                  })
+                }
+                onSuccess={() => {
+                  localStorage.setItem("sanwo-onboarded", "true");
+                  window.location = "/";
+                }}
+              />
+            </>
+          ) : null}
 
           <div className="auth-footer">
             {mode === "login" ? (
