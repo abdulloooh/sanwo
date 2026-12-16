@@ -27,10 +27,9 @@ axios.interceptors.response.use(null, (error) => {
       setTimeout(() => {
         window.location = "/login";
       }, 300);
-    } else {
-      // Stay on the form so auth pages can show their own inline error.
-      toast.error("Ouch! Unexpected error. Please try again.");
     }
+    // When logged out, leave the form mounted so auth pages can show
+    // their own inline error (no toast / no redirect).
   }
 
   return Promise.reject(error);
