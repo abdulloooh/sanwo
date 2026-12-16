@@ -160,7 +160,9 @@ export function exportDebtsCsv(debts) {
   ];
   const rows = filterRealDebts(debts).map((d) => [
     d.name || "",
-    (d.description || "").replace(/"/g, '""'),
+    String(d.description || "")
+      .trim()
+      .replace(/"/g, '""'),
     directionLabel(d),
     d.amount || 0,
     getPaid(d),

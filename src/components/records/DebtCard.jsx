@@ -44,7 +44,7 @@ export default function DebtCard({ debt }) {
             )}
           </span>
         </div>
-        {debt.description && (
+        {debt.description && String(debt.description).trim() && (
           <div className="debt-card__desc">
             <DescriptionCell text={debt.description} />
           </div>

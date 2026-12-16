@@ -290,7 +290,9 @@ class DebtDetailPage extends Component {
             <h1>{debt.name}</h1>
             <div className="sub">
               {directionShort(debt)}
-              {debt.description ? ` · ${debt.description}` : ""}
+              {debt.description && String(debt.description).trim()
+                ? ` · ${debt.description}`
+                : ""}
             </div>
           </div>
 
@@ -337,7 +339,7 @@ class DebtDetailPage extends Component {
                 <div className="value">{debt.partyEmail}</div>
               </div>
             )}
-            {debt.description && (
+            {debt.description && String(debt.description).trim() && (
               <div className="full">
                 <div className="label">Description</div>
                 <div className="value">

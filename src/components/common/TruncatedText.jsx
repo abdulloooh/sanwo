@@ -18,19 +18,20 @@ class DescriptionCell extends Component {
     const { text } = this.props;
     const { isExpanded } = this.state;
 
-    if (!text) return null;
+    const value = text == null ? "" : String(text);
+    if (!value.trim()) return null;
 
     const maxLength = 100;
-    const isLong = text.length > maxLength;
+    const isLong = value.length > maxLength;
 
     if (!isLong) {
-      return text;
+      return value;
     }
 
     if (isExpanded) {
       return (
         <>
-          {text}{" "}
+          {value}{" "}
           <span
             role="button"
             tabIndex={0}
@@ -49,7 +50,7 @@ class DescriptionCell extends Component {
     }
 
     // Truncated: find a good break point
-    let truncated = text.substring(0, maxLength);
+    let truncated = value.substring(0, maxLength);
     const lastSpace = truncated.lastIndexOf(' ');
     if (lastSpace > maxLength - 20) {
       truncated = truncated.substring(0, lastSpace);
