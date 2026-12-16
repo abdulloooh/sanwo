@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Logo from "../layout/Logo";
 import "../../styles/privacy.scss";
 
-const CONTACT_EMAIL = "abdulllooohhh@gmail.com";
+const CONTACT_EMAIL = "sanwomanager@gmail.com";
 
 export default function PrivacyPage() {
   return (
