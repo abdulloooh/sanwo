@@ -17,6 +17,11 @@ ReactDOM.render(
   document.getElementById("root")
 );
 
-// No CRA service-worker.js is shipped in this build; registering would
-// fetch index.html (MIME text/html) and spam the console on Netlify.
+// Unregister the old CRA SW if present, then register a minimal SW so
+// Chromium can fire beforeinstallprompt for the install banner.
 serviceWorker.unregister();
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register(`${process.env.PUBLIC_URL}/sw.js`).catch(() => {});
+  });
+}
