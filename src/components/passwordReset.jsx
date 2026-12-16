@@ -3,13 +3,10 @@ import Joi from "joi-browser";
 import { toast } from "react-toastify";
 import { Link, Redirect } from "react-router-dom";
 import { trackPromise } from "react-promise-tracker";
-
-import Container from "./common/Container";
 import Form from "./common/form";
 import authService from "../services/authService";
 import { resetPassword } from "../services/userService";
-
-import styles from "./../styles/Container.module.scss";
+import "../styles/auth.scss";
 
 class PasswordReset extends Form {
   state = {
@@ -18,12 +15,7 @@ class PasswordReset extends Form {
   };
 
   schema = {
-    password: Joi.string()
-      .min(5)
-      .max(255)
-      .required()
-      .label("password")
-      .required(),
+    password: Joi.string().min(5).max(255).required().label("password"),
     confirmPassword: Joi.string()
       .valid(Joi.ref("password"))
       .required()
@@ -33,23 +25,17 @@ class PasswordReset extends Form {
   };
 
   componentDidMount() {
-    let data = { ...this.state.data };
-    const resetPasswordToken = this.props.location.pathname.split("/")[2];
-    data.resetPasswordToken = resetPasswordToken;
+    const data = { ...this.state.data };
+    data.resetPasswordToken = this.props.location.pathname.split("/")[2];
     this.setState({ data });
   }
 
   async doSubmit() {
-    //call the server
     try {
       await trackPromise(
-        resetPassword(
-          this.state.data.password,
-          this.state.data.resetPasswordToken
-        )
+        resetPassword(this.state.data.password, this.state.data.resetPasswordToken)
       );
-
-      toast("Password successfully updated");
+      toast.success("Password updated");
       setTimeout(() => {
         window.location = "/login";
       }, 300);
@@ -68,34 +54,52 @@ class PasswordReset extends Form {
   }
 
   render() {
-    if (authService.getCurrentUser()) return <Redirect to="/" />;
+    if (authService.isLoggedIn()) return <Redirect to="/" />;
+    const { data, errors } = this.state;
 
     return (
-      <Container>
-        <form onSubmit={this.handleSubmit} className={styles.Form}>
-          <h2>
-            <Link to="/login">SANWO</Link>
-          </h2>
-          <div>
-            <small>Manage Your debts with SANWO</small>
-            <h4>Create a new password for your SANWO account!</h4>
-          </div>
-
-          {this.renderInput(
-            "New Password",
-            "password",
-            "enter password",
-            "password"
-          )}
-          {this.renderInput(
-            "Confirm Password",
-            "confirmPassword",
-            "enter password",
-            "password"
-          )}
-          {this.renderButton("Submit")}
-        </form>
-      </Container>
+      <div className="auth-page">
+        <div className="auth-card">
+          <Link to="/login" className="auth-card__logo">
+            <span className="sanwo-logo-mark" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            sanwo<span className="dot">.</span>
+          </Link>
+          <div className="auth-card__tag">Create a new password</div>
+          <form onSubmit={this.handleSubmit}>
+            <div className="sanwo-field">
+              <label className="sanwo-label">New password</label>
+              <input
+                className="sanwo-input"
+                name="password"
+                type="password"
+                value={data.password}
+                onChange={this.handleChange}
+              />
+              {errors.password && <div className="sanwo-error">{errors.password}</div>}
+            </div>
+            <div className="sanwo-field">
+              <label className="sanwo-label">Confirm password</label>
+              <input
+                className="sanwo-input"
+                name="confirmPassword"
+                type="password"
+                value={data.confirmPassword}
+                onChange={this.handleChange}
+              />
+              {errors.confirmPassword && (
+                <div className="sanwo-error">{errors.confirmPassword}</div>
+              )}
+            </div>
+            <button type="submit" className="sanwo-btn sanwo-btn--primary sanwo-btn--block">
+              Update password
+            </button>
+          </form>
+        </div>
+      </div>
     );
   }
 }

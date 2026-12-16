@@ -1,50 +1,33 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Container, Button } from "react-bootstrap";
-import { FaHome, FaArrowLeft, FaSearch } from "react-icons/fa";
 
 const NotFound = () => {
   return (
-    <Container className="not-found-container">
-      <div className="not-found-content">
-        <div className="not-found-icon">
-          <div className="error-code">404</div>
-          <div className="error-icon">
-            <FaSearch />
-          </div>
+    <div className="not-found-container">
+      <div>
+        <div className="sanwo-logo-mark" style={{ margin: "0 auto 1rem", height: 24 }} aria-hidden="true">
+          <i />
+          <i />
+          <i />
         </div>
-        
-        <div className="not-found-header">
-          <h1 className="not-found-title">Page Not Found</h1>
-          <p className="not-found-subtitle">
-            Oops! The page you're looking for doesn't exist or has been moved.
-          </p>
-        </div>
-        
+        <h1 className="not-found-title">Page not found</h1>
+        <p style={{ color: "var(--text-secondary)" }}>
+          That link doesn&apos;t lead anywhere in Sanwo.
+        </p>
         <div className="not-found-actions">
-          <Button 
-            as={Link} 
-            to="/" 
-            variant="primary" 
-            size="lg"
-            className="not-found-btn"
-          >
-            <FaHome className="mr-2" />
-            Go Home
-          </Button>
-          
-          <Button 
-            variant="outline-primary" 
-            size="lg"
-            className="not-found-btn"
+          <Link to="/" className="sanwo-btn sanwo-btn--primary">
+            Go home
+          </Link>
+          <button
+            type="button"
+            className="sanwo-btn sanwo-btn--secondary"
             onClick={() => window.history.back()}
           >
-            <FaArrowLeft className="mr-2" />
-            Go Back
-          </Button>
+            Go back
+          </button>
         </div>
       </div>
-    </Container>
+    </div>
   );
 };
 
