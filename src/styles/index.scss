@@ -5,6 +5,10 @@
   box-sizing: border-box;
 }
 
+html {
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
   font-family: var(--font);
@@ -12,6 +16,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--bg-page);
   color: var(--text-primary);
+  overflow-x: hidden;
 }
 
 a {
@@ -28,8 +33,10 @@ a {
 }
 
 .not-found-title {
-  font-size: 1.75rem;
+  font-size: clamp(1.35rem, 1.1rem + 2vw, 1.75rem);
   margin-bottom: 0.5rem;
+  line-height: 1.25;
+  text-wrap: balance;
 }
 
 .not-found-actions {

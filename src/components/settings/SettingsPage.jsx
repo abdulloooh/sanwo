@@ -100,7 +100,7 @@ class SettingsPage extends Component {
   };
 
   close = () => {
-    if (this.state.saving) return;
+    if (this.state.saving || this.state.exporting) return;
     this.setState({ dialog: null, error: "", saving: false });
   };
 
@@ -184,12 +184,12 @@ class SettingsPage extends Component {
 
   exportCsv = async () => {
     if (this.state.exporting || this.state.saving) return;
-    this.setState({ exporting: true });
+    this.setState({ exporting: true, error: "" });
     try {
       const { data } = await trackPromise(getDebts(true));
       exportDebtsCsv(data || []);
       toast.success("CSV downloaded");
-      this.setState({ exporting: false });
+      this.setState({ exporting: false, dialog: null });
     } catch (ex) {
       this.setState({ exporting: false });
       toast.error("Export failed");
@@ -240,7 +240,16 @@ class SettingsPage extends Component {
   };
 
   renderDialog() {
-    const { dialog, profile, contacts, security, clearConfirm, saving, error } = this.state;
+    const {
+      dialog,
+      profile,
+      contacts,
+      security,
+      clearConfirm,
+      saving,
+      exporting,
+      error,
+    } = this.state;
     if (!dialog) return null;
 
     const wrap = (title, body) => (
@@ -251,7 +260,7 @@ class SettingsPage extends Component {
             className="sanwo-icon-btn sanwo-modal__close"
             onClick={this.close}
             aria-label="Close"
-            disabled={saving}
+            disabled={saving || exporting}
           >
             <X size={18} />
           </button>
@@ -261,6 +270,28 @@ class SettingsPage extends Component {
         </div>
       </div>
     );
+
+    if (dialog === "export") {
+      return wrap(
+        "Export CSV",
+        <>
+          <p style={{ color: "var(--text-secondary)", marginTop: 0 }}>
+            Download all your records as a spreadsheet?
+          </p>
+          <PendingButton
+            className="sanwo-btn sanwo-btn--primary sanwo-btn--block"
+            pending={exporting}
+            idleLabel={
+              <>
+                <Download size={16} /> Export
+              </>
+            }
+            pendingLabel="Exporting…"
+            onClick={this.exportCsv}
+          />
+        </>
+      );
+    }
 
     if (dialog === "profile") {
       return wrap(
@@ -606,7 +637,7 @@ class SettingsPage extends Component {
                   pending={exporting}
                   idleLabel="Export"
                   pendingLabel="Exporting…"
-                  onClick={this.exportCsv}
+                  onClick={() => this.open("export")}
                 />
               </div>
 

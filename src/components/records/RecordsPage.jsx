@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import { Link } from "react-router-dom";
 import { trackPromise } from "react-promise-tracker";
 import { toast } from "react-toastify";
-import { Plus, Search, Download } from "lucide-react";
+import { Plus, Search, Download, ArrowUpDown, X } from "lucide-react";
 import queryString from "./queryString";
 import AppShell from "../layout/AppShell";
 import MissingDetailsBanners from "../common/MissingDetailsBanners";
@@ -23,9 +23,9 @@ import "../../styles/records.scss";
 
 const TABS = [
   { id: "all", label: "All" },
+  { id: "overdue", label: "Overdue" },
   { id: "cr", label: "Owed to me" },
   { id: "dr", label: "Owed by me" },
-  { id: "overdue", label: "Overdue" },
   { id: "settled", label: "Settled" },
 ];
 
@@ -34,10 +34,22 @@ class RecordsPage extends Component {
     debts: [],
     loading: true,
     exporting: false,
+    showExportConfirm: false,
     tab: "all",
     search: "",
     person: "",
     sortBy: "dateDue",
+    orderBy: "asc",
+  };
+
+  openExportConfirm = () => {
+    if (this.state.exporting || this.state.loading) return;
+    this.setState({ showExportConfirm: true });
+  };
+
+  closeExportConfirm = () => {
+    if (this.state.exporting) return;
+    this.setState({ showExportConfirm: false });
   };
 
   exportCsv = () => {
@@ -46,8 +58,10 @@ class RecordsPage extends Component {
     try {
       exportDebtsCsv(this.state.debts);
     } finally {
-      // Allow the browser download to start before re-enabling.
-      setTimeout(() => this.setState({ exporting: false }), 400);
+      setTimeout(
+        () => this.setState({ exporting: false, showExportConfirm: false }),
+        400
+      );
     }
   };
 
@@ -102,6 +116,12 @@ class RecordsPage extends Component {
     this.props.history.replace(`/records?${params.toString()}`);
   };
 
+  toggleOrder = () => {
+    this.setState((prev) => ({
+      orderBy: prev.orderBy === "asc" ? "desc" : "asc",
+    }));
+  };
+
   counts(debts) {
     const active = debts.filter((d) => !isSettled(d));
     return {
@@ -114,7 +134,7 @@ class RecordsPage extends Component {
   }
 
   filtered() {
-    const { debts, tab, search, person, sortBy } = this.state;
+    const { debts, tab, search, person, sortBy, orderBy } = this.state;
     let list = [...debts];
 
     if (person) {
@@ -141,11 +161,14 @@ class RecordsPage extends Component {
       );
     }
 
-    if (sortBy === "dateDue") list = sortOverdueFirst(list, "asc");
-    else if (sortBy === "dateIncurred") list = sortByDate(list, sortBy, "desc", "desc");
+    if (sortBy === "dateDue") list = sortOverdueFirst(list, orderBy);
+    else if (sortBy === "dateIncurred") list = sortByDate(list, sortBy, orderBy, "desc");
     else if (sortBy === "amount") {
-      list = [...list].sort((a, b) => getRemaining(b) - getRemaining(a));
-    } else list = sortAndOrder(list, sortBy, "desc", "desc");
+      list = [...list].sort((a, b) => {
+        const diff = getRemaining(a) - getRemaining(b);
+        return orderBy === "desc" ? -diff : diff;
+      });
+    } else list = sortAndOrder(list, sortBy, orderBy, "desc");
 
     return list;
   }
@@ -177,7 +200,17 @@ class RecordsPage extends Component {
   }
 
   render() {
-    const { loading, exporting, tab, search, person, sortBy, debts } = this.state;
+    const {
+      loading,
+      exporting,
+      showExportConfirm,
+      tab,
+      search,
+      person,
+      sortBy,
+      orderBy,
+      debts,
+    } = this.state;
     const counts = this.counts(debts);
     const list = this.filtered();
     const empty = this.emptyCopy(tab);
@@ -266,6 +299,18 @@ class RecordsPage extends Component {
                 <option value="dateIncurred">Date added</option>
                 <option value="amount">Amount</option>
               </select>
+              <button
+                type="button"
+                className="sanwo-btn sanwo-btn--secondary"
+                onClick={this.toggleOrder}
+                aria-label={
+                  orderBy === "asc" ? "Sort ascending; click for descending" : "Sort descending; click for ascending"
+                }
+                title={orderBy === "asc" ? "Ascending" : "Descending"}
+              >
+                <ArrowUpDown size={16} />
+                {orderBy === "asc" ? "Asc" : "Desc"}
+              </button>
               <PendingButton
                 className="sanwo-btn sanwo-btn--secondary"
                 pending={exporting}
@@ -276,7 +321,7 @@ class RecordsPage extends Component {
                   </>
                 }
                 pendingLabel="Exporting…"
-                onClick={this.exportCsv}
+                onClick={this.openExportConfirm}
               />
             </div>
           </div>
@@ -305,6 +350,37 @@ class RecordsPage extends Component {
             </div>
           )}
         </div>
+
+        {showExportConfirm && (
+          <div className="sanwo-modal-backdrop" onClick={this.closeExportConfirm}>
+            <div className="sanwo-modal" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                className="sanwo-icon-btn sanwo-modal__close"
+                onClick={this.closeExportConfirm}
+                aria-label="Close"
+                disabled={exporting}
+              >
+                <X size={18} />
+              </button>
+              <h3 style={{ marginTop: 0 }}>Export CSV</h3>
+              <p style={{ color: "var(--text-secondary)", marginTop: 0 }}>
+                Download all your records as a spreadsheet?
+              </p>
+              <PendingButton
+                className="sanwo-btn sanwo-btn--primary sanwo-btn--block"
+                pending={exporting}
+                idleLabel={
+                  <>
+                    <Download size={16} /> Export
+                  </>
+                }
+                pendingLabel="Exporting…"
+                onClick={this.exportCsv}
+              />
+            </div>
+          </div>
+        )}
       </AppShell>
     );
   }
