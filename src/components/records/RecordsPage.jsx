@@ -15,6 +15,7 @@ import {
   getRemaining,
   sortOverdueFirst,
   exportDebtsCsv,
+  filterRealDebts,
 } from "../../utils/debtHelpers";
 import { sortAndOrder, sortByDate } from "../../utils/sorting";
 import "../../styles/records.scss";
@@ -60,9 +61,9 @@ class RecordsPage extends Component {
   async load() {
     try {
       const { data: debts } = await trackPromise(getDebts(true));
-      this.setState({ debts: debts || [], loading: false });
+      this.setState({ debts: filterRealDebts(debts), loading: false });
     } catch (ex) {
-      this.setState({ loading: false });
+      this.setState({ debts: [], loading: false });
       if (ex.response && [400, 401, 403].includes(ex.response.status)) {
         toast.error(ex.response.data || "Please log in again");
         setTimeout(() => {
