@@ -5,7 +5,7 @@ import { toast } from "react-toastify";
 import { Plus, Search, Download } from "lucide-react";
 import queryString from "./queryString";
 import AppShell from "../layout/AppShell";
-import NeedsEmailBanner from "../common/NeedsEmailBanner";
+import MissingDetailsBanners from "../common/MissingDetailsBanners";
 import PendingButton from "../common/PendingButton";
 import PageLoading from "../common/PageLoading";
 import DebtCard from "./DebtCard";
@@ -185,7 +185,7 @@ class RecordsPage extends Component {
     return (
       <AppShell>
         <div className="sanwo-page">
-          <NeedsEmailBanner />
+          <MissingDetailsBanners />
           <div className="overview-hero">
             <div>
               <div className="sanwo-eyebrow">Every naira counted</div>

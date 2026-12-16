@@ -9,6 +9,10 @@ http.setJwt(getJwt());
 function persistAuthPayload(data) {
   const payload = data || {};
   if (!payload.nextOfKins && payload.nextOfKins !== false) payload.nextOfKins = false;
+  // API login historically omits needsEmail; derive it when email is present.
+  if (payload.needsEmail === undefined && Object.prototype.hasOwnProperty.call(payload, "email")) {
+    payload.needsEmail = !String(payload.email || "").trim();
+  }
   saveCurrentUser(
     _.pick(payload, [
       "username",
@@ -20,6 +24,30 @@ function persistAuthPayload(data) {
     ])
   );
   if (payload.token) http.setJwt(payload.token);
+}
+
+/** Sync local flags from GET /users/one (or any user profile payload). */
+export function syncProfileFlags(user) {
+  const profile = user || {};
+  const email = profile.email || "";
+  const hasContacts = Boolean(
+    profile.nextOfKin && profile.backup1 && profile.backup2
+  );
+  saveCurrentUser({
+    name: profile.name,
+    email,
+    needsEmail: !String(email).trim(),
+    nextOfKins: hasContacts,
+  });
+  return {
+    needsEmail: !String(email).trim(),
+    needsTrustedContacts: !hasContacts,
+    email,
+  };
+}
+
+export function needsTrustedContacts() {
+  return localStorage.getItem("nextOfKins") !== "true";
 }
 
 export async function login(identifier, password) {
@@ -145,6 +173,8 @@ const authService = {
   getDisplayName,
   isLoggedIn,
   needsEmail,
+  needsTrustedContacts,
+  syncProfileFlags,
   getStoredEmail,
   saveCurrentUser,
   getJwt,
