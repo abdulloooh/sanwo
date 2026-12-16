@@ -34,7 +34,8 @@ class DebtFormPage extends Component {
     isEdit: false,
     reminding: false,
     showReminder: false,
-    reminderHtml: "",
+    reminderSubject: "",
+    reminderBody: "",
     previewError: "",
   };
 
@@ -128,12 +129,17 @@ class DebtFormPage extends Component {
           partyEmail,
         })
       );
+      const subject =
+        (preview && (preview.subject || preview.title)) || "Reminder preview";
+      const body =
+        (preview &&
+          (preview.body || preview.html || preview.preview || preview.message || preview.text)) ||
+        "";
       this.setState({
         reminding: false,
         showReminder: true,
-        reminderHtml:
-          (preview && (preview.html || preview.preview || preview.message)) ||
-          JSON.stringify(preview),
+        reminderSubject: subject,
+        reminderBody: typeof body === "string" ? body : JSON.stringify(body),
       });
     } catch (ex) {
       this.setState({
@@ -194,7 +200,8 @@ class DebtFormPage extends Component {
       saving,
       reminding,
       showReminder,
-      reminderHtml,
+      reminderSubject,
+      reminderBody,
       previewError,
     } = this.state;
     const busy = saving || reminding;
@@ -386,6 +393,15 @@ class DebtFormPage extends Component {
                 <X size={18} />
               </button>
               <h3 style={{ marginTop: 0 }}>Reminder preview</h3>
+              <p
+                style={{
+                  margin: "0 0 0.75rem",
+                  fontWeight: 600,
+                  color: "var(--text-primary)",
+                }}
+              >
+                {reminderSubject}
+              </p>
               <div
                 style={{
                   background: "var(--bg-page)",
@@ -394,16 +410,13 @@ class DebtFormPage extends Component {
                   fontSize: "0.9rem",
                   maxHeight: "50vh",
                   overflow: "auto",
+                  whiteSpace: reminderBody.includes("<") ? "normal" : "pre-wrap",
                 }}
                 dangerouslySetInnerHTML={
-                  typeof reminderHtml === "string" && reminderHtml.includes("<")
-                    ? { __html: reminderHtml }
-                    : undefined
+                  reminderBody.includes("<") ? { __html: reminderBody } : undefined
                 }
               >
-                {typeof reminderHtml === "string" && !reminderHtml.includes("<")
-                  ? reminderHtml
-                  : null}
+                {!reminderBody.includes("<") ? reminderBody : null}
               </div>
             </div>
           </div>

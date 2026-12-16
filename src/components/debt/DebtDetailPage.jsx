@@ -7,7 +7,6 @@ import "react-datepicker/dist/react-datepicker.css";
 import {
   Plus,
   Check,
-  MessageSquare,
   Pencil,
   Trash2,
   X,
@@ -23,7 +22,6 @@ import {
   deleteDebt,
   clearDebt,
   reopenDebt,
-  previewReminderEmail,
   addRepayment,
   deleteRepayment,
 } from "../../services/debtService";
@@ -46,12 +44,9 @@ class DebtDetailPage extends Component {
     showDelete: false,
     showSettle: false,
     showRepayment: false,
-    showReminder: false,
-    reminderHtml: "",
     actionError: "",
     marking: false,
     deleting: false,
-    reminding: false,
     removingRepayId: null,
     repayment: { amount: "", date: new Date(), note: "" },
     repayError: "",
@@ -65,7 +60,6 @@ class DebtDetailPage extends Component {
   busy = () =>
     this.state.marking ||
     this.state.deleting ||
-    this.state.reminding ||
     this.state.savingRepay ||
     Boolean(this.state.removingRepayId);
 
@@ -144,35 +138,6 @@ class DebtDetailPage extends Component {
     }
   };
 
-  openReminder = async () => {
-    if (this.state.reminding) return;
-    const { debt } = this.state;
-    this.setState({ reminding: true, actionError: "" });
-    try {
-      const { data } = await trackPromise(
-        previewReminderEmail({
-          name: debt.name,
-          description: debt.description,
-          amount: getRemaining(debt),
-          remaining: getRemaining(debt),
-          dateDue: debt.dateDue,
-          status: debt.status,
-          partyEmail: debt.partyEmail,
-        })
-      );
-      this.setState({
-        reminding: false,
-        showReminder: true,
-        reminderHtml: (data && (data.html || data.preview || data.message)) || JSON.stringify(data),
-      });
-    } catch (ex) {
-      this.setState({
-        reminding: false,
-        actionError: (ex.response && ex.response.data) || "Preview failed",
-      });
-    }
-  };
-
   saveRepayment = async (e) => {
     e.preventDefault();
     if (this.state.savingRepay) return;
@@ -236,14 +201,11 @@ class DebtDetailPage extends Component {
       showDelete,
       showSettle,
       showRepayment,
-      showReminder,
-      reminderHtml,
       repayment,
       repayError,
       savingRepay,
       marking,
       deleting,
-      reminding,
       removingRepayId,
       actionError,
     } = this.state;
@@ -436,20 +398,6 @@ class DebtDetailPage extends Component {
                 onClick={this.reopen}
               />
             )}
-            {debt.partyEmail && !settled && (
-              <PendingButton
-                className="sanwo-btn sanwo-btn--secondary span-2"
-                pending={reminding}
-                disabled={busy && !reminding}
-                idleLabel={
-                  <>
-                    <MessageSquare size={16} /> Preview reminder
-                  </>
-                }
-                pendingLabel="Loading preview…"
-                onClick={this.openReminder}
-              />
-            )}
           </div>
 
           <div className="debt-footer-actions">
@@ -635,43 +583,6 @@ class DebtDetailPage extends Component {
           </div>
         )}
 
-        {showReminder && (
-          <div
-            className="sanwo-modal-backdrop"
-            onClick={() => this.setState({ showReminder: false })}
-          >
-            <div className="sanwo-modal" onClick={(e) => e.stopPropagation()}>
-              <button
-                type="button"
-                className="sanwo-icon-btn sanwo-modal__close"
-                onClick={() => this.setState({ showReminder: false })}
-                aria-label="Close"
-              >
-                <X size={18} />
-              </button>
-              <h3 style={{ marginTop: 0 }}>Reminder preview</h3>
-              <div
-                style={{
-                  background: "var(--bg-page)",
-                  padding: "1rem",
-                  borderRadius: "var(--radius-sm)",
-                  fontSize: "0.9rem",
-                  maxHeight: "50vh",
-                  overflow: "auto",
-                }}
-                dangerouslySetInnerHTML={
-                  typeof reminderHtml === "string" && reminderHtml.includes("<")
-                    ? { __html: reminderHtml }
-                    : undefined
-                }
-              >
-                {typeof reminderHtml === "string" && !reminderHtml.includes("<")
-                  ? reminderHtml
-                  : null}
-              </div>
-            </div>
-          </div>
-        )}
       </AppShell>
     );
   }
