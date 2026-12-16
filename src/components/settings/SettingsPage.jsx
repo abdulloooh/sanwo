@@ -501,8 +501,9 @@ class SettingsPage extends Component {
       return wrap(
         "Reminders",
         <p style={{ color: "var(--text-secondary)" }}>
-          Sanwo emails you when debts are due, and can preview a reminder to the other party from
-          a record detail page when their email is set.
+          On the due date, we email you a list of records that are due. If you added the other
+          person&apos;s email to a record, we also send them one reminder that day. You can preview
+          it from the record&apos;s page. Records without their email stay private to you.
         </p>
       );
     }
@@ -555,7 +556,7 @@ class SettingsPage extends Component {
                 </span>
                 <span className="body">
                   <p className="title">Reminders</p>
-                  <p className="sub">How due-date and party emails work</p>
+                  <p className="sub">Who we email when records are due</p>
                 </span>
                 <ChevronRight size={18} color="var(--text-muted)" />
               </button>
