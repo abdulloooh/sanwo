@@ -1,0 +1,98 @@
+.onboarding {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  padding: 1rem 1.25rem 1.5rem;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.onboarding__skip {
+  align-self: flex-end;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-weight: 600;
+  padding: 0.5rem;
+  cursor: pointer;
+}
+
+.onboarding__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1rem 0;
+  touch-action: pan-y;
+}
+
+.onboarding__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 1.25rem;
+  margin-bottom: 2rem;
+
+  .dot {
+    color: var(--sanwo-green);
+  }
+}
+
+.onboarding__icon {
+  width: 88px;
+  height: 88px;
+  border-radius: var(--radius-lg);
+  background: var(--sanwo-green-soft);
+  color: var(--sanwo-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.onboarding__title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+.onboarding__text {
+  color: var(--text-secondary);
+  margin: 0;
+  max-width: 320px;
+  line-height: 1.5;
+}
+
+.onboarding__dots {
+  display: flex;
+  gap: 0.4rem;
+  margin: 1.75rem 0;
+  justify-content: center;
+
+  button {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: none;
+    background: var(--border-strong);
+    padding: 0;
+    cursor: pointer;
+
+    &.active {
+      width: 22px;
+      border-radius: var(--radius-full);
+      background: var(--sanwo-green);
+    }
+  }
+}
+
+.onboarding__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}

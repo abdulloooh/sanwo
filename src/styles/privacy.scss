@@ -1,0 +1,80 @@
+.privacy-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at top, rgba(31, 122, 84, 0.08), transparent 55%),
+    var(--bg-page);
+  padding: 1rem 1rem 2.5rem;
+}
+
+.privacy-page--in-app {
+  min-height: 0;
+  background: transparent;
+  padding: 0 0 2rem;
+}
+
+.privacy-page__header {
+  max-width: 720px;
+  margin: 0 auto 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.5rem;
+
+  .sanwo-sidebar__brand {
+    margin: 0;
+  }
+}
+
+.privacy-page__card {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 1.75rem;
+
+  section {
+    margin-bottom: 1.35rem;
+  }
+
+  h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0 0 0.45rem;
+    color: var(--text-primary);
+  }
+
+  p,
+  li {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  ul {
+    margin: 0.35rem 0 0;
+    padding-left: 1.2rem;
+  }
+
+  li {
+    margin-bottom: 0.35rem;
+  }
+
+  a {
+    color: var(--sanwo-green-text);
+    font-weight: 600;
+  }
+}
+
+.privacy-page__back {
+  margin: 1.5rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+@media (min-width: 768px) {
+  .privacy-page {
+    padding: 1.5rem 1.5rem 3rem;
+  }
+
+  .privacy-page__card {
+    padding: 2rem 2rem 2.25rem;
+  }
+}

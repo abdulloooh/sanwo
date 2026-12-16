@@ -17,14 +17,19 @@ axios.interceptors.response.use(null, (error) => {
   // log the error
   // Display a generic and friendly error message eg unexpected error encountered
   if (!expectedError) {
-    toast.error("Ouch! Unexpected error, please log in again");
-    localStorage.removeItem("username");
-    localStorage.removeItem("tukrn"); // token key, check `authService.js`
-
     logger.log(error);
-    setTimeout(() => {
-      window.location = "/login";
-    }, 300);
+    const hadSession = Boolean(localStorage.getItem("tukrn"));
+    if (hadSession) {
+      toast.error("Ouch! Unexpected error, please log in again");
+      localStorage.removeItem("username");
+      localStorage.removeItem("name");
+      localStorage.removeItem("tukrn"); // token key, check `authService.js`
+      setTimeout(() => {
+        window.location = "/login";
+      }, 300);
+    }
+    // When logged out, leave the form mounted so auth pages can show
+    // their own inline error (no toast / no redirect).
   }
 
   return Promise.reject(error);

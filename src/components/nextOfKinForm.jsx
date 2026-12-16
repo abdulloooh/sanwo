@@ -2,9 +2,10 @@ import React from "react";
 import { Container, Form as FormWrapper } from "react-bootstrap";
 import Joi from "joi-browser";
 import { trackPromise } from "react-promise-tracker";
+import { toast } from "react-toastify";
 import Form from "./common/form";
 import { updateNextOfKin } from "../services/userService";
-import { toast } from "react-toastify";
+
 class NextOfKinForm extends Form {
   state = {
     data: { nextOfKin: "", backup1: "", backup2: "" },
@@ -12,9 +13,9 @@ class NextOfKinForm extends Form {
   };
 
   schema = {
-    nextOfKin: Joi.string().email({ minDomainSegments: 2 }).label("Next Of Kin"),
-    backup1: Joi.string().email({ minDomainSegments: 2 }).label("Backup 1"),
-    backup2: Joi.string().email({ minDomainSegments: 2 }).label("Backup 2"),
+    nextOfKin: Joi.string().email({ minDomainSegments: 2 }).label("Main contact"),
+    backup1: Joi.string().email({ minDomainSegments: 2 }).label("Second contact"),
+    backup2: Joi.string().email({ minDomainSegments: 2 }).label("Third contact"),
   };
 
   async doSubmit() {
@@ -22,23 +23,22 @@ class NextOfKinForm extends Form {
       const { nextOfKin, backup1, backup2 } = this.state.data;
       await trackPromise(updateNextOfKin({ nextOfKin, backup1, backup2 }));
 
-      toast.success("Success");
       localStorage.setItem("nextOfKins", true);
-
-      setTimeout(() => {
-        window.location = "/";
-      }, 300);
+      toast.success("Trusted contacts saved");
+      this.props.history.push("/");
     } catch (ex) {
-      if (ex.response && ex.response.status === 406) {
+      if (ex.response && ex.response.status === 400) {
         const errors = { ...this.state.errors };
         errors.nextOfKin = ex.response.data;
         this.setState({ errors });
-      } else this.handleException(ex);
+      } else {
+        this.handleException(ex);
+      }
     }
   }
 
   handleException(err) {
-    if (err.response.data === "Please log in again") {
+    if (err.response && err.response.data === "Please log in again") {
       toast.error(err.response.data);
       localStorage.removeItem("username");
       setTimeout(() => {
@@ -47,50 +47,40 @@ class NextOfKinForm extends Form {
       return;
     }
 
-    toast.error(err.response.data);
-    setTimeout(() => {
-      window.location = "/";
-    }, 300);
+    toast.error((err.response && err.response.data) || "Could not save trusted contacts");
   }
 
   render() {
     return (
       <Container className="mt-5">
         <div className="nextofkin-header">
-          <h2 className="nextofkin-title">Emergency Contacts</h2>
-          <p className="nextofkin-subtitle">Configure your emergency contact information for account safety</p>
+          <h2 className="nextofkin-title">Trusted contacts</h2>
+          <p className="nextofkin-subtitle">
+            Add 3 people we can notify if you go inactive.
+          </p>
         </div>
-        
+
         <div className="nextofkin-container">
           <div className="nextofkin-section">
             <div className="section-header">
-              <h4 className="section-title">Emergency Contact Setup</h4>
-              <p className="section-description">Provide trusted contacts who can be notified in case of account inactivity</p>
+              <h4 className="section-title">Add your trusted contacts</h4>
+              <p className="section-description">
+                If you don&apos;t open Sanwo for 60 days, we&apos;ll email these 3 people a
+                list of your unsettled records (who owes you and who you owe), so nothing
+                gets lost. They can&apos;t sign in or see anything else.
+              </p>
             </div>
-            
-            <div className="info-box">
-              <div className="info-icon">⚠️</div>
-              <div className="info-content">
-                <h6>Emergency Notification System</h6>
-                <p>
-                  If your account is inactive for 60 days, Sanwo will send your debt summary to these contacts so they can settle your debts or recover money owed to you. <strong>No email is sent if your account is clean.</strong>
-                </p>
-                <p>
-                  We require three email addresses to ensure at least one contact receives the notification.
-                </p>
-              </div>
-            </div>
-            
+
             <FormWrapper onSubmit={this.handleSubmit} className="nextofkin-form">
               <div className="form-section">
-                <h5 className="form-section-title">Emergency Contacts</h5>
-                {this.renderInput("Next of Kin", "nextOfKin", "Enter Next of Kin Email here...", "email")}
-                {this.renderInput("Backup 1", "backup1", "Enter Backup 1 Email here...", "email")}
-                {this.renderInput("Backup 2", "backup2", "Enter Backup 2 Email here...", "email")}
+                <h5 className="form-section-title">Trusted contacts</h5>
+                {this.renderInput("Main contact", "nextOfKin", "Email address", "email")}
+                {this.renderInput("Second contact", "backup1", "Email address", "email")}
+                {this.renderInput("Third contact", "backup2", "Email address", "email")}
               </div>
 
               <div className="form-actions">
-                {this.renderButton("Update Emergency Contacts")}
+                {this.renderButton("Save trusted contacts")}
               </div>
             </FormWrapper>
           </div>
