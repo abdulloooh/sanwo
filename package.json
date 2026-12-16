@@ -37,7 +37,24 @@
   },
   "overrides": {
     "nth-check": ">=2.0.1",
-    "postcss": ">=8.4.31"
+    "postcss": ">=8.4.31",
+    "body-parser": "1.20.8",
+    "source-map-js": "1.2.2",
+    "compression": "1.8.2",
+    "follow-redirects": "1.16.1",
+    "launch-editor": "2.14.2",
+    "fast-uri": "3.1.9",
+    "http-proxy-middleware": "2.0.12",
+    "cross-spawn": "7.1.2",
+    "terser": "5.51.4",
+    "node-forge": "1.4.4",
+    "minimatch@5.1.6": "5.1.9",
+    "minimatch@9.0.5": "9.0.9",
+    "ws@7.5.10": "7.5.14",
+    "ws@8.18.3": "8.23.1",
+    "semver@6.3.1": "6.3.2",
+    "semver@7.7.3": "7.8.6",
+    "minimatch@3": "3.1.5"
   },
   "eslintConfig": {
     "extends": "react-app"
