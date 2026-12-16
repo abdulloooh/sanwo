@@ -14,9 +14,10 @@ import {
   ArrowLeft,
   RotateCcw,
 } from "lucide-react";
-import Loader from "react-loader-spinner";
 import AppShell from "../layout/AppShell";
 import DescriptionCell from "../common/TruncatedText";
+import PendingButton from "../common/PendingButton";
+import PageLoading from "../common/PageLoading";
 import {
   getDebt,
   deleteDebt,
@@ -47,7 +48,11 @@ class DebtDetailPage extends Component {
     showRepayment: false,
     showReminder: false,
     reminderHtml: "",
+    actionError: "",
     marking: false,
+    deleting: false,
+    reminding: false,
+    removingRepayId: null,
     repayment: { amount: "", date: new Date(), note: "" },
     repayError: "",
     savingRepay: false,
@@ -56,6 +61,13 @@ class DebtDetailPage extends Component {
   async componentDidMount() {
     await this.load();
   }
+
+  busy = () =>
+    this.state.marking ||
+    this.state.deleting ||
+    this.state.reminding ||
+    this.state.savingRepay ||
+    Boolean(this.state.removingRepayId);
 
   load = async () => {
     const { id } = this.props.match.params;
@@ -81,44 +93,61 @@ class DebtDetailPage extends Component {
   };
 
   confirmDelete = async () => {
-    this.setState({ showDelete: false });
+    if (this.state.deleting) return;
+    this.setState({ deleting: true, actionError: "" });
     try {
       await trackPromise(deleteDebt(this.state.debt._id));
       toast.success("Record deleted");
       this.props.history.replace("/records");
     } catch (ex) {
-      toast.error((ex.response && ex.response.data) || "Delete failed");
+      this.setState({
+        deleting: false,
+        showDelete: true,
+        actionError: (ex.response && ex.response.data) || "Delete failed",
+      });
     }
   };
 
   settle = async () => {
-    this.setState({ marking: true, showSettle: false });
+    if (this.state.marking) return;
+    this.setState({ marking: true, showSettle: false, actionError: "" });
     try {
       const { data } = await trackPromise(clearDebt(this.state.debt._id));
       toast.success("Marked as settled");
-      this.setState({ debt: data || { ...this.state.debt, clearedAt: new Date() }, marking: false });
+      this.setState({
+        debt: data || { ...this.state.debt, clearedAt: new Date() },
+        marking: false,
+      });
       await this.load();
     } catch (ex) {
-      this.setState({ marking: false });
-      toast.error((ex.response && ex.response.data) || "Could not settle");
+      this.setState({
+        marking: false,
+        showSettle: true,
+        actionError: (ex.response && ex.response.data) || "Could not settle",
+      });
     }
   };
 
   reopen = async () => {
-    this.setState({ marking: true });
+    if (this.state.marking) return;
+    this.setState({ marking: true, actionError: "" });
     try {
       await trackPromise(reopenDebt(this.state.debt._id));
       toast.success("Reopened");
       this.setState({ marking: false });
       await this.load();
     } catch (ex) {
-      this.setState({ marking: false });
-      toast.error((ex.response && ex.response.data) || "Could not reopen");
+      this.setState({
+        marking: false,
+        actionError: (ex.response && ex.response.data) || "Could not reopen",
+      });
     }
   };
 
   openReminder = async () => {
+    if (this.state.reminding) return;
     const { debt } = this.state;
+    this.setState({ reminding: true, actionError: "" });
     try {
       const { data } = await trackPromise(
         previewReminderEmail({
@@ -132,16 +161,21 @@ class DebtDetailPage extends Component {
         })
       );
       this.setState({
+        reminding: false,
         showReminder: true,
         reminderHtml: (data && (data.html || data.preview || data.message)) || JSON.stringify(data),
       });
     } catch (ex) {
-      toast.error((ex.response && ex.response.data) || "Preview failed");
+      this.setState({
+        reminding: false,
+        actionError: (ex.response && ex.response.data) || "Preview failed",
+      });
     }
   };
 
   saveRepayment = async (e) => {
     e.preventDefault();
+    if (this.state.savingRepay) return;
     const { repayment, debt } = this.state;
     const amount = Number(repayment.amount);
     const remaining = getRemaining(debt);
@@ -178,15 +212,20 @@ class DebtDetailPage extends Component {
   };
 
   removeRepayment = async (repaymentId) => {
+    if (this.state.removingRepayId || this.busy()) return;
     if (!window.confirm("Delete this payment?")) return;
+    this.setState({ removingRepayId: repaymentId, actionError: "" });
     try {
       const { data } = await trackPromise(
         deleteRepayment(this.state.debt._id, repaymentId)
       );
       toast.success("Payment removed");
-      this.setState({ debt: data });
+      this.setState({ debt: data, removingRepayId: null });
     } catch (ex) {
-      toast.error((ex.response && ex.response.data) || "Could not delete payment");
+      this.setState({
+        removingRepayId: null,
+        actionError: (ex.response && ex.response.data) || "Could not delete payment",
+      });
     }
   };
 
@@ -203,13 +242,17 @@ class DebtDetailPage extends Component {
       repayError,
       savingRepay,
       marking,
+      deleting,
+      reminding,
+      removingRepayId,
+      actionError,
     } = this.state;
 
     if (loading || !debt) {
       return (
         <AppShell>
-          <div className="sanwo-page" style={{ textAlign: "center", paddingTop: "3rem" }}>
-            <Loader type="TailSpin" color="var(--sanwo-green)" height={40} width={40} />
+          <div className="sanwo-page">
+            <PageLoading label="Loading record…" />
           </div>
         </AppShell>
       );
@@ -228,6 +271,7 @@ class DebtDetailPage extends Component {
         ? "sanwo-badge--settled"
         : "sanwo-badge--pending";
     const repayments = debt.repayments || [];
+    const busy = this.busy();
 
     return (
       <AppShell>
@@ -237,6 +281,7 @@ class DebtDetailPage extends Component {
             className="sanwo-btn sanwo-btn--ghost"
             style={{ marginBottom: "0.75rem", paddingLeft: 0 }}
             onClick={() => this.props.history.push("/records")}
+            disabled={busy}
           >
             <ArrowLeft size={16} /> Back to records
           </button>
@@ -325,12 +370,23 @@ class DebtDetailPage extends Component {
                     type="button"
                     className="sanwo-icon-btn"
                     aria-label="Delete payment"
+                    disabled={busy}
                     onClick={() => this.removeRepayment(r._id)}
                   >
-                    <Trash2 size={16} color="var(--danger)" />
+                    {removingRepayId === r._id ? (
+                      <span className="btn-spinner" aria-hidden="true" />
+                    ) : (
+                      <Trash2 size={16} color="var(--danger)" />
+                    )}
                   </button>
                 </div>
               ))}
+            </div>
+          )}
+
+          {actionError && !showDelete && !showSettle && !showRepayment && (
+            <div className="sanwo-error" style={{ marginTop: "0.75rem" }}>
+              {actionError}
             </div>
           )}
 
@@ -339,6 +395,7 @@ class DebtDetailPage extends Component {
               <button
                 type="button"
                 className="sanwo-btn sanwo-btn--primary"
+                disabled={busy}
                 onClick={() =>
                   this.setState({
                     showRepayment: true,
@@ -351,44 +408,63 @@ class DebtDetailPage extends Component {
               </button>
             )}
             {!settled ? (
-              <button
-                type="button"
+              <PendingButton
                 className="sanwo-btn sanwo-btn--secondary"
-                disabled={marking}
-                onClick={() => this.setState({ showSettle: true })}
-              >
-                <Check size={16} /> Mark settled
-              </button>
+                pending={marking}
+                disabled={busy && !marking}
+                idleLabel={
+                  <>
+                    <Check size={16} /> Mark settled
+                  </>
+                }
+                pendingLabel="Marking settled…"
+                onClick={() => this.setState({ showSettle: true, actionError: "" })}
+              />
             ) : (
-              <button
-                type="button"
+              <PendingButton
                 className="sanwo-btn sanwo-btn--secondary span-2"
-                disabled={marking}
+                pending={marking}
+                disabled={busy && !marking}
+                idleLabel={
+                  <>
+                    <RotateCcw size={16} /> Reopen
+                  </>
+                }
+                pendingLabel="Reopening…"
                 onClick={this.reopen}
-              >
-                <RotateCcw size={16} /> Reopen
-              </button>
+              />
             )}
             {debt.partyEmail && !settled && (
-              <button
-                type="button"
+              <PendingButton
                 className="sanwo-btn sanwo-btn--secondary span-2"
+                pending={reminding}
+                disabled={busy && !reminding}
+                idleLabel={
+                  <>
+                    <MessageSquare size={16} /> Preview reminder
+                  </>
+                }
+                pendingLabel="Loading preview…"
                 onClick={this.openReminder}
-              >
-                <MessageSquare size={16} /> Preview reminder
-              </button>
+              />
             )}
           </div>
 
           <div className="debt-footer-actions">
-            <Link to={`/debts/${debt._id}/edit`} className="sanwo-btn sanwo-btn--ghost">
+            <Link
+              to={`/debts/${debt._id}/edit`}
+              className={`sanwo-btn sanwo-btn--ghost${busy ? " is-disabled" : ""}`}
+              onClick={(e) => busy && e.preventDefault()}
+              aria-disabled={busy ? "true" : "false"}
+            >
               <Pencil size={16} /> Edit record
             </Link>
             <button
               type="button"
               className="sanwo-icon-btn"
               aria-label="Delete"
-              onClick={() => this.setState({ showDelete: true })}
+              disabled={busy}
+              onClick={() => this.setState({ showDelete: true, actionError: "" })}
             >
               <Trash2 size={18} color="var(--danger)" />
             </button>
@@ -398,14 +474,15 @@ class DebtDetailPage extends Component {
         {showRepayment && (
           <div
             className="sanwo-modal-backdrop"
-            onClick={() => this.setState({ showRepayment: false })}
+            onClick={() => !savingRepay && this.setState({ showRepayment: false })}
           >
             <div className="sanwo-modal" onClick={(e) => e.stopPropagation()}>
               <button
                 type="button"
                 className="sanwo-icon-btn sanwo-modal__close"
-                onClick={() => this.setState({ showRepayment: false })}
+                onClick={() => !savingRepay && this.setState({ showRepayment: false })}
                 aria-label="Close"
+                disabled={savingRepay}
               >
                 <X size={18} />
               </button>
@@ -430,6 +507,7 @@ class DebtDetailPage extends Component {
                     min="1"
                     step="1"
                     value={repayment.amount}
+                    disabled={savingRepay}
                     onChange={(e) =>
                       this.setState({
                         repayment: { ...repayment, amount: e.target.value },
@@ -443,6 +521,7 @@ class DebtDetailPage extends Component {
                   <DatePicker
                     selected={repayment.date}
                     onChange={(date) =>
+                      !savingRepay &&
                       this.setState({ repayment: { ...repayment, date } })
                     }
                     dateFormat="dd MMM yyyy"
@@ -450,6 +529,7 @@ class DebtDetailPage extends Component {
                     showYearDropdown
                     dropdownMode="select"
                     className="sanwo-input"
+                    disabled={savingRepay}
                   />
                 </div>
                 <div className="sanwo-field">
@@ -458,6 +538,7 @@ class DebtDetailPage extends Component {
                     className="sanwo-input"
                     placeholder="e.g. Bank transfer"
                     value={repayment.note}
+                    disabled={savingRepay}
                     onChange={(e) =>
                       this.setState({
                         repayment: { ...repayment, note: e.target.value },
@@ -470,17 +551,18 @@ class DebtDetailPage extends Component {
                   <button
                     type="button"
                     className="sanwo-btn sanwo-btn--secondary sanwo-btn--block"
+                    disabled={savingRepay}
                     onClick={() => this.setState({ showRepayment: false })}
                   >
                     Back
                   </button>
-                  <button
+                  <PendingButton
                     type="submit"
                     className="sanwo-btn sanwo-btn--primary sanwo-btn--block"
-                    disabled={savingRepay}
-                  >
-                    {savingRepay ? "Saving…" : "Save payment"}
-                  </button>
+                    pending={savingRepay}
+                    idleLabel="Save payment"
+                    pendingLabel="Saving payment…"
+                  />
                 </div>
               </form>
             </div>
@@ -488,48 +570,58 @@ class DebtDetailPage extends Component {
         )}
 
         {showSettle && (
-          <div className="sanwo-modal-backdrop" onClick={() => this.setState({ showSettle: false })}>
+          <div
+            className="sanwo-modal-backdrop"
+            onClick={() => !marking && this.setState({ showSettle: false })}
+          >
             <div className="sanwo-modal" onClick={(e) => e.stopPropagation()}>
               <h3 style={{ marginTop: 0 }}>Mark as settled?</h3>
               <p style={{ color: "var(--text-secondary)" }}>
                 This sets the remaining balance to settled. You can reopen later if needed.
               </p>
+              {actionError && <div className="sanwo-error">{actionError}</div>}
               <div style={{ display: "flex", gap: "0.5rem" }}>
                 <button
                   type="button"
                   className="sanwo-btn sanwo-btn--secondary sanwo-btn--block"
+                  disabled={marking}
                   onClick={() => this.setState({ showSettle: false })}
                 >
                   Cancel
                 </button>
-                <button
-                  type="button"
+                <PendingButton
                   className="sanwo-btn sanwo-btn--primary sanwo-btn--block"
+                  pending={marking}
+                  idleLabel="Mark settled"
+                  pendingLabel="Marking settled…"
                   onClick={this.settle}
-                >
-                  Mark settled
-                </button>
+                />
               </div>
             </div>
           </div>
         )}
 
         {showDelete && (
-          <div className="sanwo-modal-backdrop" onClick={() => this.setState({ showDelete: false })}>
+          <div
+            className="sanwo-modal-backdrop"
+            onClick={() => !deleting && this.setState({ showDelete: false })}
+          >
             <div className="sanwo-modal" onClick={(e) => e.stopPropagation()}>
               <h3 style={{ marginTop: 0 }}>Delete this record?</h3>
               <p style={{ color: "var(--text-secondary)" }}>This cannot be undone.</p>
+              {actionError && <div className="sanwo-error">{actionError}</div>}
               <div style={{ display: "flex", gap: "0.5rem" }}>
-                <button
-                  type="button"
+                <PendingButton
                   className="sanwo-btn sanwo-btn--danger sanwo-btn--block"
+                  pending={deleting}
+                  idleLabel="Delete"
+                  pendingLabel="Deleting…"
                   onClick={this.confirmDelete}
-                >
-                  Delete
-                </button>
+                />
                 <button
                   type="button"
                   className="sanwo-btn sanwo-btn--primary sanwo-btn--block"
+                  disabled={deleting}
                   onClick={() => this.setState({ showDelete: false })}
                 >
                   Keep

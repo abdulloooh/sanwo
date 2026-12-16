@@ -6,12 +6,14 @@ import { trackPromise } from "react-promise-tracker";
 import Form from "./common/form";
 import authService from "../services/authService";
 import { resetPassword } from "../services/userService";
+import AuthSubmitButton from "./auth/AuthSubmitButton";
 import "../styles/auth.scss";
 
 class PasswordReset extends Form {
   state = {
     data: { password: "", confirmPassword: "" },
     errors: {},
+    submitting: false,
   };
 
   schema = {
@@ -30,7 +32,15 @@ class PasswordReset extends Form {
     this.setState({ data });
   }
 
-  async doSubmit() {
+  handleSubmit = async (e) => {
+    e.preventDefault();
+    if (this.state.submitting) return;
+
+    const errors = this.validate();
+    this.setState({ errors: errors || {} });
+    if (errors) return;
+
+    this.setState({ submitting: true });
     try {
       await trackPromise(
         resetPassword(this.state.data.password, this.state.data.resetPasswordToken)
@@ -41,21 +51,29 @@ class PasswordReset extends Form {
       }, 300);
     } catch (ex) {
       if (ex.response && ex.response.status === 400) {
-        const errors = { ...this.state.errors };
-        errors.password = ex.response.data;
-        this.setState({ errors });
+        const nextErrors = { ...this.state.errors };
+        nextErrors.password = ex.response.data;
+        this.setState({ errors: nextErrors, submitting: false });
       } else if (ex.response && ex.response.status === 401) {
         toast.error(ex.response.data);
         setTimeout(() => {
           window.location = "/login";
         }, 300);
+      } else {
+        this.setState({
+          submitting: false,
+          errors: {
+            ...this.state.errors,
+            password: "Could not update password. Try again.",
+          },
+        });
       }
     }
-  }
+  };
 
   render() {
     if (authService.isLoggedIn()) return <Redirect to="/" />;
-    const { data, errors } = this.state;
+    const { data, errors, submitting } = this.state;
 
     return (
       <div className="auth-page">
@@ -78,6 +96,7 @@ class PasswordReset extends Form {
                 type="password"
                 value={data.password}
                 onChange={this.handleChange}
+                disabled={submitting}
               />
               {errors.password && <div className="sanwo-error">{errors.password}</div>}
             </div>
@@ -89,14 +108,17 @@ class PasswordReset extends Form {
                 type="password"
                 value={data.confirmPassword}
                 onChange={this.handleChange}
+                disabled={submitting}
               />
               {errors.confirmPassword && (
                 <div className="sanwo-error">{errors.confirmPassword}</div>
               )}
             </div>
-            <button type="submit" className="sanwo-btn sanwo-btn--primary sanwo-btn--block">
-              Update password
-            </button>
+            <AuthSubmitButton
+              pending={submitting}
+              idleLabel="Update password"
+              pendingLabel="Updating password…"
+            />
           </form>
         </div>
       </div>

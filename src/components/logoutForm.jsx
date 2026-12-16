@@ -1,6 +1,7 @@
-import { Component } from "react";
+import React, { Component } from "react";
 import { logout } from "../services/authService";
 import { trackPromise } from "react-promise-tracker";
+import PageLoading from "./common/PageLoading";
 
 class Logout extends Component {
   async componentDidMount() {
@@ -9,7 +10,11 @@ class Logout extends Component {
   }
 
   render() {
-    return null;
+    return (
+      <div className="auth-page">
+        <PageLoading label="Signing out…" />
+      </div>
+    );
   }
 }
 

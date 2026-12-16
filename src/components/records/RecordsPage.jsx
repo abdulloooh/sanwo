@@ -3,10 +3,11 @@ import { Link } from "react-router-dom";
 import { trackPromise } from "react-promise-tracker";
 import { toast } from "react-toastify";
 import { Plus, Search, Download } from "lucide-react";
-import Loader from "react-loader-spinner";
 import queryString from "./queryString";
 import AppShell from "../layout/AppShell";
 import NeedsEmailBanner from "../common/NeedsEmailBanner";
+import PendingButton from "../common/PendingButton";
+import PageLoading from "../common/PageLoading";
 import DebtCard from "./DebtCard";
 import { getDebts } from "../../services/debtService";
 import {
@@ -32,10 +33,22 @@ class RecordsPage extends Component {
   state = {
     debts: [],
     loading: true,
+    exporting: false,
     tab: "all",
     search: "",
     person: "",
     sortBy: "dateDue",
+  };
+
+  exportCsv = () => {
+    if (this.state.exporting) return;
+    this.setState({ exporting: true });
+    try {
+      exportDebtsCsv(this.state.debts);
+    } finally {
+      // Allow the browser download to start before re-enabling.
+      setTimeout(() => this.setState({ exporting: false }), 400);
+    }
   };
 
   componentDidMount() {
@@ -164,7 +177,7 @@ class RecordsPage extends Component {
   }
 
   render() {
-    const { loading, tab, search, person, sortBy, debts } = this.state;
+    const { loading, exporting, tab, search, person, sortBy, debts } = this.state;
     const counts = this.counts(debts);
     const list = this.filtered();
     const empty = this.emptyCopy(tab);
@@ -251,20 +264,23 @@ class RecordsPage extends Component {
                 <option value="dateIncurred">Date added</option>
                 <option value="amount">Amount</option>
               </select>
-              <button
-                type="button"
+              <PendingButton
                 className="sanwo-btn sanwo-btn--secondary"
-                onClick={() => exportDebtsCsv(debts)}
-              >
-                <Download size={16} /> Export
-              </button>
+                pending={exporting}
+                disabled={loading}
+                idleLabel={
+                  <>
+                    <Download size={16} /> Export
+                  </>
+                }
+                pendingLabel="Exporting…"
+                onClick={this.exportCsv}
+              />
             </div>
           </div>
 
           {loading ? (
-            <div style={{ textAlign: "center", padding: "3rem" }}>
-              <Loader type="TailSpin" color="var(--sanwo-green)" height={40} width={40} />
-            </div>
+            <PageLoading label="Loading records…" />
           ) : list.length === 0 ? (
             <div className="sanwo-card sanwo-empty">
               <h3>{search ? "No matches" : empty.title}</h3>
