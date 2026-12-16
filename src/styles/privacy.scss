@@ -6,12 +6,23 @@
   padding: 1rem 1rem 2.5rem;
 }
 
+.privacy-page--in-app {
+  min-height: 0;
+  background: transparent;
+  padding: 0 0 2rem;
+}
+
 .privacy-page__header {
   max-width: 720px;
   margin: 0 auto 1.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: 2.5rem;
+
+  .sanwo-sidebar__brand {
+    margin: 0;
+  }
 }
 
 .privacy-page__card {

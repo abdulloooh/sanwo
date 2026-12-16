@@ -71,7 +71,9 @@ class ForgetPassword extends Form {
               <i />
               <i />
             </span>
-            sanwo<span className="dot">.</span>
+            <span>
+              sanwo<span className="dot">.</span>
+            </span>
           </Link>
           <div className="auth-card__tag">Reset your password</div>
           {this.state.mailSent && (
@@ -91,8 +93,11 @@ class ForgetPassword extends Form {
           )}
           <form onSubmit={this.handleSubmit}>
             <div className="sanwo-field">
-              <label className="sanwo-label">Email</label>
+              <label className="sanwo-label" htmlFor="forget-email">
+                Email
+              </label>
               <input
+                id="forget-email"
                 className="sanwo-input"
                 name="email"
                 type="email"
@@ -103,7 +108,9 @@ class ForgetPassword extends Form {
                 disabled={submitting}
               />
               {this.state.errors.email && (
-                <div className="sanwo-error">{this.state.errors.email}</div>
+                <div className="sanwo-error" role="alert">
+                  {this.state.errors.email}
+                </div>
               )}
             </div>
             <AuthSubmitButton

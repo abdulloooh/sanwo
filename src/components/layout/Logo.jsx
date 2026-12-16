@@ -9,7 +9,9 @@ export default function Logo({ to = "/", className = "" }) {
         <i />
         <i />
       </span>
-      sanwo<span className="dot">.</span>
+      <span>
+        sanwo<span className="dot">.</span>
+      </span>
     </Link>
   );
 }

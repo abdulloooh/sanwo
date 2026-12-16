@@ -267,7 +267,7 @@ class DebtForm extends Form {
               {this.renderTextarea(
                 "Description",
                 "description",
-                "Optional description or notes",
+                "What was it for? (optional)",
                 4
               )}
             </div>

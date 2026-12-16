@@ -75,7 +75,9 @@ class Onboarding extends Component {
               <i />
               <i />
             </span>
-            sanwo<span className="dot">.</span>
+            <span>
+              sanwo<span className="dot">.</span>
+            </span>
           </div>
           <div className="onboarding__icon">
             <Icon size={36} strokeWidth={1.75} />

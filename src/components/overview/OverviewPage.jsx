@@ -107,7 +107,7 @@ class OverviewPage extends Component {
             <div>
               <div className="sanwo-eyebrow">A clearer picture</div>
               <h1 className="sanwo-page-title">
-                Your money, accounted for<span className="dot">.</span>
+                Your money, accounted for
               </h1>
               <p className="sanwo-page-sub">A little less chasing. A lot more peace of mind.</p>
             </div>
