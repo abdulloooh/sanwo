@@ -491,7 +491,9 @@ class DebtDetailPage extends Component {
               <h2 style={{ marginTop: 0, fontSize: "1.2rem" }}>{debt.name}</h2>
               <p style={{ color: "var(--text-secondary)", marginTop: 0 }}>
                 {directionShort(debt)}
-                {debt.description ? ` · ${debt.description}` : ""}
+                {debt.description && String(debt.description).trim()
+                  ? ` · ${debt.description}`
+                  : ""}
               </p>
               <div className="debt-detail__balance">
                 <div>
