@@ -222,7 +222,7 @@ class DebtFormPage extends Component {
                   rows={3}
                   value={data.description}
                   onChange={this.handleChange}
-                  placeholder="What was it for?"
+                  placeholder="What was it for? (optional)"
                   disabled={saving}
                 />
                 {errors.description && (
