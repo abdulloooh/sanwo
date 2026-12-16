@@ -70,6 +70,13 @@
   text-align: left;
 }
 
+.auth-helper {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
 .auth-or {
   display: flex;
   align-items: center;

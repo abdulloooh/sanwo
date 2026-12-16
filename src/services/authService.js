@@ -110,19 +110,19 @@ export function saveCurrentUser({
   }
 }
 
-/** Display name for UI (username → name → email local-part). */
+/** Display name for UI (name → email local-part → username fallback). */
 export function getDisplayName() {
   return (
-    localStorage.getItem("username") ||
     localStorage.getItem("name") ||
     (localStorage.getItem("email") || "").split("@")[0] ||
+    localStorage.getItem("username") ||
     "Sanwo"
   );
 }
 
-/** Legacy: returns username string if present; prefer getDisplayName / isLoggedIn. */
+/** Legacy: returns a display string if present; prefer getDisplayName / isLoggedIn. */
 export function getCurrentUser() {
-  return localStorage.getItem("username") || localStorage.getItem("name") || null;
+  return localStorage.getItem("name") || localStorage.getItem("username") || null;
 }
 
 export function isLoggedIn() {
