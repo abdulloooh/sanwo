@@ -439,6 +439,47 @@
   gap: 0.5rem;
 }
 
+.install-prompt-slot {
+  padding-bottom: 0;
+}
+
+.install-prompt {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0 0.25rem;
+  padding: 0.85rem 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.install-prompt__body {
+  min-width: 0;
+
+  strong {
+    display: block;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+}
+
+.install-prompt__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
 .sanwo-badge {
   display: inline-flex;
   align-items: center;

@@ -33,6 +33,7 @@
 .overview-stat-card {
   padding: 1rem;
   position: relative;
+  text-align: left;
 
   .amount {
     font-size: 1.35rem;
@@ -67,6 +68,22 @@
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+
+  &--link {
+    cursor: pointer;
+    width: 100%;
+    appearance: none;
+    font: inherit;
+    color: inherit;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--sanwo-green);
+      box-shadow: var(--shadow-sm);
+      outline: none;
+    }
   }
 }
 

@@ -128,7 +128,11 @@ class OverviewPage extends Component {
               </div>
 
               <div className="overview-balance-grid">
-                <div className="sanwo-card overview-stat-card">
+                <button
+                  type="button"
+                  className="sanwo-card overview-stat-card overview-stat-card--link"
+                  onClick={() => this.props.history.push("/records?tab=cr")}
+                >
                   <div
                     className="corner-icon"
                     style={{ background: "var(--sanwo-green-soft)", color: "var(--sanwo-green)" }}
@@ -141,8 +145,12 @@ class OverviewPage extends Component {
                     <ArrowDownLeft size={14} color="var(--sanwo-green)" />
                     {t.countToMe} active record{t.countToMe === 1 ? "" : "s"}
                   </div>
-                </div>
-                <div className="sanwo-card overview-stat-card">
+                </button>
+                <button
+                  type="button"
+                  className="sanwo-card overview-stat-card overview-stat-card--link"
+                  onClick={() => this.props.history.push("/records?tab=dr")}
+                >
                   <div
                     className="corner-icon"
                     style={{ background: "var(--purple-soft)", color: "var(--purple)" }}
@@ -155,7 +163,7 @@ class OverviewPage extends Component {
                     <ArrowUpRight size={14} color="var(--purple)" />
                     {t.countByMe} active record{t.countByMe === 1 ? "" : "s"}
                   </div>
-                </div>
+                </button>
                 <div
                   className="sanwo-card overview-net-card"
                   style={{ gridColumn: "1 / -1" }}
