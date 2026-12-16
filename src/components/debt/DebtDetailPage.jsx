@@ -34,6 +34,7 @@ import {
   statusLabel,
   directionShort,
   formatShortDate,
+  isAggregateDebt,
 } from "../../utils/debtHelpers";
 import "../../styles/debt-detail.scss";
 
@@ -58,11 +59,22 @@ class DebtDetailPage extends Component {
 
   load = async () => {
     const { id } = this.props.match.params;
+    if (!id || id === "new" || id === "debittotal" || id === "credittotal") {
+      toast.error("Record not found");
+      this.props.history.replace("/records");
+      return;
+    }
     try {
       const { data } = await trackPromise(getDebt(id));
+      if (!data || isAggregateDebt(data) || !data._id) {
+        toast.error("Record not found");
+        this.setState({ debt: null, loading: false });
+        this.props.history.replace("/records");
+        return;
+      }
       this.setState({ debt: data, loading: false });
     } catch (ex) {
-      this.setState({ loading: false });
+      this.setState({ debt: null, loading: false });
       toast.error((ex.response && ex.response.data) || "Could not load record");
       this.props.history.replace("/records");
     }

@@ -13,6 +13,8 @@ import {
 } from "../../utils/debtHelpers";
 
 export default function DebtCard({ debt }) {
+  if (!debt || !debt._id) return null;
+
   const remaining = getRemaining(debt);
   const status = statusLabel(debt);
   const badgeClass =

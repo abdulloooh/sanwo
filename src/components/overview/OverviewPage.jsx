@@ -23,6 +23,8 @@ import {
   isSettled,
   getInitials,
   avatarColor,
+  filterRealDebts,
+  isRealPersonSummary,
 } from "../../utils/debtHelpers";
 import "../../styles/overview.scss";
 
@@ -30,14 +32,22 @@ class OverviewPage extends Component {
   state = { debts: [], people: [], loading: true };
 
   async componentDidMount() {
+    await this.load();
+  }
+
+  load = async () => {
     try {
       const [{ data: debts }, { data: people }] = await Promise.all([
         trackPromise(getDebts(true)),
         trackPromise(getIndividualSummary()),
       ]);
-      this.setState({ debts: debts || [], people: people || [], loading: false });
+      this.setState({
+        debts: filterRealDebts(debts),
+        people: (people || []).filter(isRealPersonSummary),
+        loading: false,
+      });
     } catch (ex) {
-      this.setState({ loading: false });
+      this.setState({ debts: [], people: [], loading: false });
       if (ex.response && [400, 401, 403].includes(ex.response.status)) {
         localStorage.removeItem("tukrn");
         toast.error(ex.response.data || "Please log in again");
@@ -46,7 +56,7 @@ class OverviewPage extends Component {
         }, 300);
       }
     }
-  }
+  };
 
   computeTotals() {
     const active = (this.state.debts || []).filter((d) => !isSettled(d));
@@ -79,9 +89,7 @@ class OverviewPage extends Component {
   }
 
   peopleList() {
-    return (this.state.people || []).filter(
-      (p) => p.name && p.name !== "Total Balance" && !String(p.name).startsWith("Total")
-    );
+    return this.state.people || [];
   }
 
   render() {

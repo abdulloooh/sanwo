@@ -1,5 +1,31 @@
 const MS_DAY = 24 * 60 * 60 * 1000;
 
+/**
+ * API `GET /debts` still injects synthetic aggregate rows
+ * (`common: "total"`, ids debittotal/credittotal) even when the user has
+ * no real debts. Exclude those from UI counts and lists.
+ */
+export function isAggregateDebt(debt) {
+  if (!debt) return true;
+  if (debt.common === "total") return true;
+  const id = String(debt._id || "");
+  if (id === "debittotal" || id === "credittotal") return true;
+  if (debt.name === "Total" && !debt.dateIncurred && !debt.dateDue) return true;
+  return false;
+}
+
+export function filterRealDebts(debts) {
+  return (debts || []).filter((d) => !isAggregateDebt(d));
+}
+
+export function isRealPersonSummary(row) {
+  if (!row || !row.name) return false;
+  if (row.common === "total") return false;
+  if (row.name === "Total Balance") return false;
+  if (String(row.name).startsWith("Total")) return false;
+  return true;
+}
+
 export function getPaid(debt) {
   if (debt == null) return 0;
   if (debt.paid != null) return Number(debt.paid) || 0;
@@ -132,7 +158,7 @@ export function exportDebtsCsv(debts) {
     "Status",
     "Party Email",
   ];
-  const rows = (debts || []).map((d) => [
+  const rows = filterRealDebts(debts).map((d) => [
     d.name || "",
     (d.description || "").replace(/"/g, '""'),
     directionLabel(d),

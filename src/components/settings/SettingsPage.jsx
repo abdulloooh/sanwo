@@ -172,6 +172,8 @@ class SettingsPage extends Component {
       await trackPromise(clearAllDebts());
       toast.success("All records cleared");
       this.setState({ saving: false, dialog: null, clearConfirm: "" });
+      // Force a fresh Overview mount so counts/lists aren't stale.
+      this.props.history.push("/");
     } catch (ex) {
       this.setState({
         saving: false,
