@@ -109,7 +109,9 @@ class AuthPage extends Component {
       this.setState({
         submitting: false,
         formError: this.friendlyAuthError(
-          (ex.response && ex.response.data) || "Invalid email or password"
+          (ex.response && ex.response.data) ||
+            (!ex.response && "Could not reach Sanwo. Please try again.") ||
+            "Invalid email or password"
         ),
       });
     }
@@ -141,7 +143,9 @@ class AuthPage extends Component {
       this.setState({
         submitting: false,
         formError: this.friendlyAuthError(
-          (ex.response && ex.response.data) || "Could not create account"
+          (ex.response && ex.response.data) ||
+            (!ex.response && "Could not reach Sanwo. Please try again.") ||
+            "Could not create account"
         ),
       });
     }
@@ -204,7 +208,9 @@ class AuthPage extends Component {
                   disabled={submitting}
                 />
                 {errors.identifier && (
-                  <div className="sanwo-error">{errors.identifier}</div>
+                  <div className="sanwo-error" role="alert">
+                    {errors.identifier}
+                  </div>
                 )}
               </div>
               <div className="sanwo-field">
@@ -221,7 +227,11 @@ class AuthPage extends Component {
                   autoComplete="current-password"
                   disabled={submitting}
                 />
-                {errors.password && <div className="sanwo-error">{errors.password}</div>}
+                {errors.password && (
+                  <div className="sanwo-error" role="alert">
+                    {errors.password}
+                  </div>
+                )}
               </div>
               {formError && (
                 <div className="sanwo-error" role="alert">
@@ -274,7 +284,11 @@ class AuthPage extends Component {
                   autoComplete="email"
                   disabled={submitting}
                 />
-                {errors.email && <div className="sanwo-error">{errors.email}</div>}
+                {errors.email && (
+                  <div className="sanwo-error" role="alert">
+                    {errors.email}
+                  </div>
+                )}
               </div>
               <div className="sanwo-field">
                 <label className="sanwo-label" htmlFor="register-password">
@@ -290,7 +304,11 @@ class AuthPage extends Component {
                   autoComplete="new-password"
                   disabled={submitting}
                 />
-                {errors.password && <div className="sanwo-error">{errors.password}</div>}
+                {errors.password && (
+                  <div className="sanwo-error" role="alert">
+                    {errors.password}
+                  </div>
+                )}
               </div>
               {formError && (
                 <div className="sanwo-error" role="alert">

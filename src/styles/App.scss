@@ -45,9 +45,9 @@ body {
   box-shadow: none;
 }
 
-.sanwo-shell button:not(.sanwo-btn--block),
-.auth-page button:not(.sanwo-btn--block),
-.onboarding button:not(.sanwo-btn--block) {
+.sanwo-shell button:not(.sanwo-btn--block):not(.google-btn),
+.auth-page button:not(.sanwo-btn--block):not(.google-btn),
+.onboarding button:not(.sanwo-btn--block):not(.google-btn) {
   width: auto;
 }
 

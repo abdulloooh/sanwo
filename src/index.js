@@ -17,7 +17,6 @@ ReactDOM.render(
   document.getElementById("root")
 );
 
-// If you want your app to work offline and load faster, you can change
-// unregister() to register() below. Note this comes with some pitfalls.
-// Learn more about service workers: https://bit.ly/CRA-PWA
-serviceWorker.register();
+// No CRA service-worker.js is shipped in this build; registering would
+// fetch index.html (MIME text/html) and spam the console on Netlify.
+serviceWorker.unregister();
