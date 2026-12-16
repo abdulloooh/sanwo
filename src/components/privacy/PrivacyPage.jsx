@@ -12,7 +12,7 @@ function PrivacyContent({ loggedIn }) {
     <article className="privacy-page__card sanwo-card">
       <div className="sanwo-eyebrow">Legal</div>
       <h1 className="sanwo-page-title">
-        Privacy policy<span className="dot">.</span>
+        Privacy policy
       </h1>
       <p className="sanwo-page-sub">
         How Sanwo handles your information. Last updated{" "}
@@ -31,7 +31,7 @@ function PrivacyContent({ loggedIn }) {
           <li>A hashed password (we never store your password in plain text)</li>
           <li>Your Google account id if you sign in with Google</li>
           <li>Debt records and repayments you create</li>
-          <li>Emergency contact emails you add in Settings</li>
+          <li>Trusted contact emails you add in Settings</li>
           <li>
             Optional debtor (party) emails you enter so we can send reminder
             previews or related notifications

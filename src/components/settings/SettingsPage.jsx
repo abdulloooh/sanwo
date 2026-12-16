@@ -130,12 +130,12 @@ class SettingsPage extends Component {
     try {
       await trackPromise(updateNextOfKin(this.state.contacts));
       authService.saveCurrentUser({ nextOfKins: true });
-      toast.success("Contacts saved");
+      toast.success("Trusted contacts saved");
       this.setState({ saving: false, dialog: null });
     } catch (ex) {
       this.setState({
         saving: false,
-        error: (ex.response && ex.response.data) || "Could not save contacts",
+        error: (ex.response && ex.response.data) || "Could not save trusted contacts",
       });
     }
   };
@@ -295,22 +295,28 @@ class SettingsPage extends Component {
     }
 
     if (dialog === "contacts") {
+      const contactLabels = {
+        nextOfKin: "Main contact",
+        backup1: "Second contact",
+        backup2: "Third contact",
+      };
       return wrap(
-        "Emergency contacts",
+        "Trusted contacts",
         <form onSubmit={this.saveContacts}>
           <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>
-            People who can help when you can&apos;t. Used for account recovery emails.
+            If you don&apos;t open Sanwo for 60 days, we&apos;ll email these 3 people a
+            list of your unsettled records (who owes you and who you owe), so nothing
+            gets lost. They can&apos;t sign in or see anything else.
           </p>
-          {["nextOfKin", "backup1", "backup2"].map((key, i) => (
+          {["nextOfKin", "backup1", "backup2"].map((key) => (
             <div className="sanwo-field" key={key}>
-              <label className="sanwo-label">
-                {key === "nextOfKin" ? "Next of kin email" : `Backup ${i}`}
-              </label>
+              <label className="sanwo-label">{contactLabels[key]}</label>
               <input
                 className="sanwo-input"
                 type="email"
                 value={contacts[key]}
                 disabled={saving}
+                placeholder="Email address"
                 onChange={(e) =>
                   this.setState({
                     contacts: { ...contacts, [key]: e.target.value },
@@ -508,7 +514,7 @@ class SettingsPage extends Component {
           <NeedsEmailBanner />
           <div className="sanwo-eyebrow">Make it yours</div>
           <h1 className="sanwo-page-title">
-            Account settings<span className="dot">.</span>
+            Account settings
           </h1>
           <p className="sanwo-page-sub">Manage your profile and account preferences.</p>
 
@@ -532,8 +538,8 @@ class SettingsPage extends Component {
                   <HeartHandshake size={18} />
                 </span>
                 <span className="body">
-                  <p className="title">Emergency contacts</p>
-                  <p className="sub">People who can help when you can&apos;t</p>
+                  <p className="title">Trusted contacts</p>
+                  <p className="sub">Add 3 people we can notify if you go inactive.</p>
                 </span>
                 <ChevronRight size={18} color="var(--text-muted)" />
               </button>

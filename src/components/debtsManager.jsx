@@ -267,7 +267,8 @@ class DebtsManager extends Component {
           <div>
             <hr />
             <h6>
-              Add next of kin and backup emails here <a href="/nextofkin">here</a>
+              Add your trusted contacts. Add 3 people we can notify if you go inactive.{" "}
+              <a href="/nextofkin">Set them up</a>
             </h6>
             <hr />
           </div>

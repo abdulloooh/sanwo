@@ -26,9 +26,9 @@ class Settings extends Form {
     email: Joi.string().email({ minDomainSegments: 2 }).label("email"),
     old_password: Joi.string().min(5).max(255).label("Old Password"),
     new_password: Joi.string().min(5).max(255).label("New Password"),
-    nextOfKin: Joi.string().email({ minDomainSegments: 2 }).label("Next Of Kin"),
-    backup1: Joi.string().email({ minDomainSegments: 2 }).label("Backup 1"),
-    backup2: Joi.string().email({ minDomainSegments: 2 }).label("Backup 2"),
+    nextOfKin: Joi.string().email({ minDomainSegments: 2 }).label("Main contact"),
+    backup1: Joi.string().email({ minDomainSegments: 2 }).label("Second contact"),
+    backup2: Joi.string().email({ minDomainSegments: 2 }).label("Third contact"),
   };
 
   async componentDidMount() {
@@ -171,19 +171,22 @@ class Settings extends Form {
               </div>
               
               <div className="form-section">
-                <h5 className="form-section-title">Emergency Contacts</h5>
+                <h5 className="form-section-title">Trusted contacts</h5>
                 <div className="info-box">
                   <div className="info-icon">⚠️</div>
                   <div className="info-content">
-                    <h6>Important Notice</h6>
+                    <h6>Add your trusted contacts</h6>
                     <p>
-                      If your account is inactive for 60 days, <strong>Sanwo</strong> will send an email of your debt account to your Next of Kin and Backup emails so they can take necessary steps to settle your debts or retrieve money owed to you. <strong>No email will be sent if your debt account is clean.</strong>
+                      If you don&apos;t open Sanwo for 60 days, we&apos;ll email these 3
+                      people a list of your unsettled records (who owes you and who you
+                      owe), so nothing gets lost. They can&apos;t sign in or see anything
+                      else.
                     </p>
                   </div>
                 </div>
-                {this.renderInput("Next of Kin", "nextOfKin", "Enter next of kin email", "email")}
-                {this.renderInput("Backup Contact 1", "backup1", "Enter first backup email", "email")}
-                {this.renderInput("Backup Contact 2", "backup2", "Enter second backup email", "email")}
+                {this.renderInput("Main contact", "nextOfKin", "Email address", "email")}
+                {this.renderInput("Second contact", "backup1", "Email address", "email")}
+                {this.renderInput("Third contact", "backup2", "Email address", "email")}
               </div>
 
               <div className="form-actions">

@@ -159,7 +159,6 @@ class DebtFormPage extends Component {
           <div className="sanwo-eyebrow">{isEdit ? "Update" : "New"}</div>
           <h1 className="sanwo-page-title">
             {isEdit ? "Edit record" : "Add record"}
-            <span className="dot">.</span>
           </h1>
           <p className="sanwo-page-sub">Amounts are in Nigerian Naira (₦).</p>
 

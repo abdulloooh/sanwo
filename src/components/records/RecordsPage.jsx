@@ -190,7 +190,7 @@ class RecordsPage extends Component {
             <div>
               <div className="sanwo-eyebrow">Every naira counted</div>
               <h1 className="sanwo-page-title">
-                Your records<span className="dot">.</span>
+                Your records
               </h1>
               <p className="sanwo-page-sub">
                 Every loan, every repayment. All in one place.
