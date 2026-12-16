@@ -240,6 +240,54 @@
     opacity: 0.6;
     cursor: not-allowed;
   }
+
+  &.is-pending {
+    opacity: 0.85;
+    cursor: wait;
+  }
+}
+
+.btn-spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: btn-spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+.sanwo-btn--secondary .btn-spinner,
+.sanwo-btn--ghost .btn-spinner,
+.sanwo-btn--danger .btn-spinner,
+.google-btn .btn-spinner {
+  border-color: rgba(31, 122, 84, 0.25);
+  border-top-color: var(--sanwo-green);
+}
+
+@keyframes btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.page-loading {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+.page-loading__label {
+  margin: 0.85rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.sanwo-input:disabled,
+.sanwo-textarea:disabled,
+.sanwo-select:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .sanwo-btn--primary {

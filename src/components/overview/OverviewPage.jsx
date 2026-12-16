@@ -10,9 +10,9 @@ import {
   Clock,
   ChevronRight,
 } from "lucide-react";
-import Loader from "react-loader-spinner";
 import AppShell from "../layout/AppShell";
 import NeedsEmailBanner from "../common/NeedsEmailBanner";
+import PageLoading from "../common/PageLoading";
 import { getDebts } from "../../services/debtService";
 import { getIndividualSummary } from "../../services/individualService";
 import { formatNGN } from "../../utils/currency";
@@ -119,9 +119,7 @@ class OverviewPage extends Component {
           </div>
 
           {loading ? (
-            <div style={{ textAlign: "center", padding: "3rem" }}>
-              <Loader type="TailSpin" color="var(--sanwo-green)" height={40} width={40} />
-            </div>
+            <PageLoading label="Loading overview…" />
           ) : (
             <>
               <div className="overview-section-label">

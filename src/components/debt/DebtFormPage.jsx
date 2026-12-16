@@ -6,6 +6,8 @@ import "react-datepicker/dist/react-datepicker.css";
 import { ArrowLeft } from "lucide-react";
 import Joi from "joi-browser";
 import AppShell from "../layout/AppShell";
+import PendingButton from "../common/PendingButton";
+import PageLoading from "../common/PageLoading";
 import { getDebt, saveDebt, updateDebt } from "../../services/debtService";
 import "../../styles/debt-detail.scss";
 
@@ -21,6 +23,7 @@ class DebtFormPage extends Component {
       partyEmail: "",
     },
     errors: {},
+    formError: "",
     loading: false,
     saving: false,
     isEdit: false,
@@ -90,6 +93,7 @@ class DebtFormPage extends Component {
   };
 
   handleChange = ({ currentTarget: input }) => {
+    if (this.state.saving) return;
     const data = { ...this.state.data };
     data[input.name] = input.value;
     this.setState({ data });
@@ -97,8 +101,10 @@ class DebtFormPage extends Component {
 
   handleSubmit = async (e) => {
     e.preventDefault();
+    if (this.state.saving) return;
+
     const errors = this.validate();
-    this.setState({ errors: errors || {} });
+    this.setState({ errors: errors || {}, formError: "" });
     if (errors) return;
 
     const { data, isEdit } = this.state;
@@ -120,20 +126,22 @@ class DebtFormPage extends Component {
       partyEmail: data.partyEmail || undefined,
     };
 
-    this.setState({ saving: true });
+    this.setState({ saving: true, formError: "" });
     try {
       if (isEdit) await trackPromise(updateDebt(payload));
       else await trackPromise(saveDebt(payload));
       toast.success(isEdit ? "Record updated" : "Record added");
       this.props.history.push("/records");
     } catch (ex) {
-      this.setState({ saving: false });
-      toast.error((ex.response && ex.response.data) || "Save failed");
+      this.setState({
+        saving: false,
+        formError: (ex.response && ex.response.data) || "Save failed",
+      });
     }
   };
 
   render() {
-    const { data, errors, isEdit, loading, saving } = this.state;
+    const { data, errors, formError, isEdit, loading, saving } = this.state;
 
     return (
       <AppShell>
@@ -143,6 +151,7 @@ class DebtFormPage extends Component {
             className="sanwo-btn sanwo-btn--ghost"
             style={{ marginBottom: "0.75rem", paddingLeft: 0 }}
             onClick={() => this.props.history.goBack()}
+            disabled={saving}
           >
             <ArrowLeft size={16} /> Back
           </button>
@@ -155,13 +164,14 @@ class DebtFormPage extends Component {
           <p className="sanwo-page-sub">Amounts are in Nigerian Naira (₦).</p>
 
           {loading ? (
-            <p>Loading…</p>
+            <PageLoading label="Loading record…" />
           ) : (
             <form onSubmit={this.handleSubmit}>
               <div className="direction-toggle">
                 <button
                   type="button"
                   className={data.status === "cr" ? "active" : ""}
+                  disabled={saving}
                   onClick={() => this.setState({ data: { ...data, status: "cr" } })}
                 >
                   Owed to me
@@ -169,6 +179,7 @@ class DebtFormPage extends Component {
                 <button
                   type="button"
                   className={data.status === "dr" ? "active" : ""}
+                  disabled={saving}
                   onClick={() => this.setState({ data: { ...data, status: "dr" } })}
                 >
                   Owed by me
@@ -183,6 +194,7 @@ class DebtFormPage extends Component {
                   value={data.name}
                   onChange={this.handleChange}
                   placeholder="Who is this with?"
+                  disabled={saving}
                 />
                 {errors.name && <div className="sanwo-error">{errors.name}</div>}
               </div>
@@ -197,6 +209,7 @@ class DebtFormPage extends Component {
                   value={data.amount}
                   onChange={this.handleChange}
                   placeholder="0"
+                  disabled={saving}
                 />
                 {errors.amount && <div className="sanwo-error">{errors.amount}</div>}
               </div>
@@ -210,6 +223,7 @@ class DebtFormPage extends Component {
                   value={data.description}
                   onChange={this.handleChange}
                   placeholder="What was it for?"
+                  disabled={saving}
                 />
                 {errors.description && (
                   <div className="sanwo-error">{errors.description}</div>
@@ -221,13 +235,14 @@ class DebtFormPage extends Component {
                 <DatePicker
                   selected={data.dateIncurred}
                   onChange={(date) =>
-                    this.setState({ data: { ...data, dateIncurred: date } })
+                    !saving && this.setState({ data: { ...data, dateIncurred: date } })
                   }
                   dateFormat="dd MMM yyyy"
                   showMonthDropdown
                   showYearDropdown
                   dropdownMode="select"
                   className="sanwo-input"
+                  disabled={saving}
                 />
               </div>
 
@@ -235,12 +250,15 @@ class DebtFormPage extends Component {
                 <label className="sanwo-label">Date due</label>
                 <DatePicker
                   selected={data.dateDue}
-                  onChange={(date) => this.setState({ data: { ...data, dateDue: date } })}
+                  onChange={(date) =>
+                    !saving && this.setState({ data: { ...data, dateDue: date } })
+                  }
                   dateFormat="dd MMM yyyy"
                   showMonthDropdown
                   showYearDropdown
                   dropdownMode="select"
                   className="sanwo-input"
+                  disabled={saving}
                 />
                 {errors.dateDue && <div className="sanwo-error">{errors.dateDue}</div>}
               </div>
@@ -254,19 +272,21 @@ class DebtFormPage extends Component {
                   value={data.partyEmail}
                   onChange={this.handleChange}
                   placeholder="optional@email.com"
+                  disabled={saving}
                 />
                 {errors.partyEmail && (
                   <div className="sanwo-error">{errors.partyEmail}</div>
                 )}
               </div>
 
-              <button
+              {formError && <div className="sanwo-error">{formError}</div>}
+              <PendingButton
                 type="submit"
                 className="sanwo-btn sanwo-btn--primary sanwo-btn--block"
-                disabled={saving}
-              >
-                {saving ? "Saving…" : isEdit ? "Save changes" : "Add record"}
-              </button>
+                pending={saving}
+                idleLabel={isEdit ? "Save changes" : "Add record"}
+                pendingLabel={isEdit ? "Saving changes…" : "Adding record…"}
+              />
             </form>
           )}
         </div>

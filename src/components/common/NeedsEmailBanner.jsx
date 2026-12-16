@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { toast } from "react-toastify";
 import { trackPromise } from "react-promise-tracker";
 import authService from "../../services/authService";
+import PendingButton from "./PendingButton";
 
 export default function NeedsEmailBanner() {
   const [open, setOpen] = useState(authService.needsEmail());
@@ -13,6 +14,7 @@ export default function NeedsEmailBanner() {
 
   const save = async (e) => {
     e.preventDefault();
+    if (saving) return;
     setError("");
     if (!email || !email.includes("@")) {
       setError("Enter a valid email");
@@ -25,7 +27,6 @@ export default function NeedsEmailBanner() {
       setOpen(false);
     } catch (ex) {
       setError((ex.response && ex.response.data) || "Could not save email");
-    } finally {
       setSaving(false);
     }
   };
@@ -50,12 +51,17 @@ export default function NeedsEmailBanner() {
           type="email"
           placeholder="you@example.com"
           value={email}
+          disabled={saving}
           onChange={(e) => setEmail(e.target.value)}
           style={{ flex: "1 1 180px" }}
         />
-        <button type="submit" className="sanwo-btn sanwo-btn--primary" disabled={saving}>
-          {saving ? "Saving…" : "Save"}
-        </button>
+        <PendingButton
+          type="submit"
+          className="sanwo-btn sanwo-btn--primary"
+          pending={saving}
+          idleLabel="Save"
+          pendingLabel="Saving…"
+        />
       </form>
       {error && <div className="sanwo-error">{error}</div>}
     </div>

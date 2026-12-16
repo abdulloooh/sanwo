@@ -33,7 +33,7 @@ export default function PrivacyPage() {
         <section>
           <h2>What we store</h2>
           <ul>
-            <li>Your name, email and/or username</li>
+            <li>Your name and email</li>
             <li>A hashed password (we never store your password in plain text)</li>
             <li>Your Google account id if you sign in with Google</li>
             <li>Debt records and repayments you create</li>

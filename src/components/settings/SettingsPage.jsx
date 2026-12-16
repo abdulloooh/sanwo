@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 import AppShell from "../layout/AppShell";
 import NeedsEmailBanner from "../common/NeedsEmailBanner";
+import PendingButton from "../common/PendingButton";
+import PageLoading from "../common/PageLoading";
 import { useTheme } from "../../contexts/ThemeContext";
 import authService from "../../services/authService";
 import { getUser, updateNextOfKin } from "../../services/userService";
@@ -45,8 +47,8 @@ function AppearanceButton() {
 
 class SettingsPage extends Component {
   state = {
+    loading: true,
     user: {
-      username: "",
       name: "",
       email: "",
       nextOfKin: "",
@@ -54,11 +56,12 @@ class SettingsPage extends Component {
       backup2: "",
     },
     dialog: null,
-    profile: { username: "", name: "", email: "" },
+    profile: { name: "", email: "" },
     contacts: { nextOfKin: "", backup1: "", backup2: "" },
     security: { old_password: "", new_password: "" },
     clearConfirm: "",
     saving: false,
+    exporting: false,
     error: "",
   };
 
@@ -66,9 +69,9 @@ class SettingsPage extends Component {
     try {
       const { data } = await trackPromise(getUser());
       this.setState({
+        loading: false,
         user: data,
         profile: {
-          username: data.username || "",
           name: data.name || "",
           email: data.email || "",
         },
@@ -79,15 +82,24 @@ class SettingsPage extends Component {
         },
       });
     } catch (ex) {
+      this.setState({ loading: false });
       toast.error("Could not load profile");
     }
   }
 
-  open = (dialog) => this.setState({ dialog, error: "", clearConfirm: "" });
-  close = () => this.setState({ dialog: null, error: "", saving: false });
+  open = (dialog) => {
+    if (this.state.saving || this.state.exporting) return;
+    this.setState({ dialog, error: "", clearConfirm: "" });
+  };
+
+  close = () => {
+    if (this.state.saving) return;
+    this.setState({ dialog: null, error: "", saving: false });
+  };
 
   saveProfile = async (e) => {
     e.preventDefault();
+    if (this.state.saving) return;
     this.setState({ saving: true, error: "" });
     try {
       const { profile } = this.state;
@@ -95,7 +107,6 @@ class SettingsPage extends Component {
         authService.patchUser({
           email: profile.email || undefined,
           name: profile.name || undefined,
-          username: profile.username || undefined,
         })
       );
       toast.success("Profile updated");
@@ -114,6 +125,7 @@ class SettingsPage extends Component {
 
   saveContacts = async (e) => {
     e.preventDefault();
+    if (this.state.saving) return;
     this.setState({ saving: true, error: "" });
     try {
       await trackPromise(updateNextOfKin(this.state.contacts));
@@ -130,6 +142,7 @@ class SettingsPage extends Component {
 
   savePassword = async (e) => {
     e.preventDefault();
+    if (this.state.saving) return;
     const { old_password, new_password } = this.state.security;
     if (!old_password || !new_password || new_password.length < 5) {
       this.setState({ error: "Enter current and new password (min 5 chars)" });
@@ -153,18 +166,23 @@ class SettingsPage extends Component {
   };
 
   exportCsv = async () => {
+    if (this.state.exporting || this.state.saving) return;
+    this.setState({ exporting: true });
     try {
       const { data } = await trackPromise(getDebts(true));
       exportDebtsCsv(data || []);
       toast.success("CSV downloaded");
+      this.setState({ exporting: false });
     } catch (ex) {
+      this.setState({ exporting: false });
       toast.error("Export failed");
     }
   };
 
   clearAll = async () => {
+    if (this.state.saving) return;
     if (this.state.clearConfirm.trim().toUpperCase() !== "CLEAR") {
-      this.setState({ error: 'Type CLEAR to confirm' });
+      this.setState({ error: "Type CLEAR to confirm" });
       return;
     }
     this.setState({ saving: true, error: "" });
@@ -172,7 +190,6 @@ class SettingsPage extends Component {
       await trackPromise(clearAllDebts());
       toast.success("All records cleared");
       this.setState({ saving: false, dialog: null, clearConfirm: "" });
-      // Force a fresh Overview mount so counts/lists aren't stale.
       this.props.history.push("/");
     } catch (ex) {
       this.setState({
@@ -188,8 +205,9 @@ class SettingsPage extends Component {
   };
 
   deleteAccount = async () => {
+    if (this.state.saving) return;
     if (this.state.clearConfirm.trim().toUpperCase() !== "DELETE") {
-      this.setState({ error: 'Type DELETE to confirm' });
+      this.setState({ error: "Type DELETE to confirm" });
       return;
     }
     this.setState({ saving: true, error: "" });
@@ -216,6 +234,7 @@ class SettingsPage extends Component {
             className="sanwo-icon-btn sanwo-modal__close"
             onClick={this.close}
             aria-label="Close"
+            disabled={saving}
           >
             <X size={18} />
           </button>
@@ -235,19 +254,11 @@ class SettingsPage extends Component {
             <input
               className="sanwo-input"
               value={profile.name}
+              disabled={saving}
               onChange={(e) =>
                 this.setState({ profile: { ...profile, name: e.target.value } })
               }
-            />
-          </div>
-          <div className="sanwo-field">
-            <label className="sanwo-label">Username</label>
-            <input
-              className="sanwo-input"
-              value={profile.username}
-              onChange={(e) =>
-                this.setState({ profile: { ...profile, username: e.target.value } })
-              }
+              placeholder="How should we address you?"
             />
           </div>
           <div className="sanwo-field">
@@ -256,18 +267,28 @@ class SettingsPage extends Component {
               className="sanwo-input"
               type="email"
               value={profile.email}
+              disabled={saving}
               onChange={(e) =>
                 this.setState({ profile: { ...profile, email: e.target.value } })
               }
             />
           </div>
           <div className="settings-dialog-actions">
-            <button type="button" className="sanwo-btn sanwo-btn--secondary sanwo-btn--block" onClick={this.close}>
+            <button
+              type="button"
+              className="sanwo-btn sanwo-btn--secondary sanwo-btn--block"
+              onClick={this.close}
+              disabled={saving}
+            >
               Cancel
             </button>
-            <button type="submit" className="sanwo-btn sanwo-btn--primary sanwo-btn--block" disabled={saving}>
-              {saving ? "Saving…" : "Save"}
-            </button>
+            <PendingButton
+              type="submit"
+              className="sanwo-btn sanwo-btn--primary sanwo-btn--block"
+              pending={saving}
+              idleLabel="Save"
+              pendingLabel="Saving…"
+            />
           </div>
         </form>
       );
@@ -289,6 +310,7 @@ class SettingsPage extends Component {
                 className="sanwo-input"
                 type="email"
                 value={contacts[key]}
+                disabled={saving}
                 onChange={(e) =>
                   this.setState({
                     contacts: { ...contacts, [key]: e.target.value },
@@ -299,12 +321,21 @@ class SettingsPage extends Component {
             </div>
           ))}
           <div className="settings-dialog-actions">
-            <button type="button" className="sanwo-btn sanwo-btn--secondary sanwo-btn--block" onClick={this.close}>
+            <button
+              type="button"
+              className="sanwo-btn sanwo-btn--secondary sanwo-btn--block"
+              onClick={this.close}
+              disabled={saving}
+            >
               Cancel
             </button>
-            <button type="submit" className="sanwo-btn sanwo-btn--primary sanwo-btn--block" disabled={saving}>
-              {saving ? "Saving…" : "Save"}
-            </button>
+            <PendingButton
+              type="submit"
+              className="sanwo-btn sanwo-btn--primary sanwo-btn--block"
+              pending={saving}
+              idleLabel="Save"
+              pendingLabel="Saving…"
+            />
           </div>
         </form>
       );
@@ -320,6 +351,7 @@ class SettingsPage extends Component {
               className="sanwo-input"
               type="password"
               value={security.old_password}
+              disabled={saving}
               onChange={(e) =>
                 this.setState({
                   security: { ...security, old_password: e.target.value },
@@ -333,6 +365,7 @@ class SettingsPage extends Component {
               className="sanwo-input"
               type="password"
               value={security.new_password}
+              disabled={saving}
               onChange={(e) =>
                 this.setState({
                   security: { ...security, new_password: e.target.value },
@@ -341,12 +374,21 @@ class SettingsPage extends Component {
             />
           </div>
           <div className="settings-dialog-actions">
-            <button type="button" className="sanwo-btn sanwo-btn--secondary sanwo-btn--block" onClick={this.close}>
+            <button
+              type="button"
+              className="sanwo-btn sanwo-btn--secondary sanwo-btn--block"
+              onClick={this.close}
+              disabled={saving}
+            >
               Cancel
             </button>
-            <button type="submit" className="sanwo-btn sanwo-btn--primary sanwo-btn--block" disabled={saving}>
-              {saving ? "Saving…" : "Update password"}
-            </button>
+            <PendingButton
+              type="submit"
+              className="sanwo-btn sanwo-btn--primary sanwo-btn--block"
+              pending={saving}
+              idleLabel="Update password"
+              pendingLabel="Updating password…"
+            />
           </div>
         </form>
       );
@@ -364,20 +406,25 @@ class SettingsPage extends Component {
             <input
               className="sanwo-input"
               value={clearConfirm}
+              disabled={saving}
               onChange={(e) => this.setState({ clearConfirm: e.target.value })}
               placeholder="CLEAR"
             />
           </div>
           <div className="settings-dialog-actions">
+            <PendingButton
+              className="sanwo-btn sanwo-btn--danger sanwo-btn--block"
+              pending={saving}
+              idleLabel="Yes, clear all"
+              pendingLabel="Clearing…"
+              onClick={this.clearAll}
+            />
             <button
               type="button"
-              className="sanwo-btn sanwo-btn--danger sanwo-btn--block"
-              onClick={this.clearAll}
+              className="sanwo-btn sanwo-btn--primary sanwo-btn--block"
+              onClick={this.close}
               disabled={saving}
             >
-              Yes, clear all
-            </button>
-            <button type="button" className="sanwo-btn sanwo-btn--primary sanwo-btn--block" onClick={this.close}>
               No
             </button>
           </div>
@@ -413,20 +460,25 @@ class SettingsPage extends Component {
             <input
               className="sanwo-input"
               value={clearConfirm}
+              disabled={saving}
               onChange={(e) => this.setState({ clearConfirm: e.target.value })}
               placeholder="DELETE"
             />
           </div>
           <div className="settings-dialog-actions">
+            <PendingButton
+              className="sanwo-btn sanwo-btn--danger sanwo-btn--block"
+              pending={saving}
+              idleLabel="Delete account"
+              pendingLabel="Deleting account…"
+              onClick={this.deleteAccount}
+            />
             <button
               type="button"
-              className="sanwo-btn sanwo-btn--danger sanwo-btn--block"
-              onClick={this.deleteAccount}
+              className="sanwo-btn sanwo-btn--primary sanwo-btn--block"
+              onClick={this.close}
               disabled={saving}
             >
-              Delete account
-            </button>
-            <button type="button" className="sanwo-btn sanwo-btn--primary sanwo-btn--block" onClick={this.close}>
               Cancel
             </button>
           </div>
@@ -448,6 +500,8 @@ class SettingsPage extends Component {
   }
 
   render() {
+    const { loading, exporting } = this.state;
+
     return (
       <AppShell>
         <div className="sanwo-page">
@@ -458,135 +512,140 @@ class SettingsPage extends Component {
           </h1>
           <p className="sanwo-page-sub">Manage your profile and account preferences.</p>
 
-          <div className="settings-list">
-            <button type="button" className="settings-row" onClick={() => this.open("profile")}>
-              <span className="icon">
-                <User size={18} />
-              </span>
-              <span className="body">
-                <p className="title">Profile information</p>
-                <p className="sub">Update your personal details</p>
-              </span>
-              <ChevronRight size={18} color="var(--text-muted)" />
-            </button>
+          {loading ? (
+            <PageLoading label="Loading settings…" />
+          ) : (
+            <div className="settings-list">
+              <button type="button" className="settings-row" onClick={() => this.open("profile")}>
+                <span className="icon">
+                  <User size={18} />
+                </span>
+                <span className="body">
+                  <p className="title">Profile information</p>
+                  <p className="sub">Update your name and email</p>
+                </span>
+                <ChevronRight size={18} color="var(--text-muted)" />
+              </button>
 
-            <button type="button" className="settings-row" onClick={() => this.open("contacts")}>
-              <span className="icon">
-                <HeartHandshake size={18} />
-              </span>
-              <span className="body">
-                <p className="title">Emergency contacts</p>
-                <p className="sub">People who can help when you can&apos;t</p>
-              </span>
-              <ChevronRight size={18} color="var(--text-muted)" />
-            </button>
+              <button type="button" className="settings-row" onClick={() => this.open("contacts")}>
+                <span className="icon">
+                  <HeartHandshake size={18} />
+                </span>
+                <span className="body">
+                  <p className="title">Emergency contacts</p>
+                  <p className="sub">People who can help when you can&apos;t</p>
+                </span>
+                <ChevronRight size={18} color="var(--text-muted)" />
+              </button>
 
-            <button type="button" className="settings-row" onClick={() => this.open("reminders")}>
-              <span className="icon">
-                <Mail size={18} />
-              </span>
-              <span className="body">
-                <p className="title">Reminders</p>
-                <p className="sub">How due-date and party emails work</p>
-              </span>
-              <ChevronRight size={18} color="var(--text-muted)" />
-            </button>
+              <button type="button" className="settings-row" onClick={() => this.open("reminders")}>
+                <span className="icon">
+                  <Mail size={18} />
+                </span>
+                <span className="body">
+                  <p className="title">Reminders</p>
+                  <p className="sub">How due-date and party emails work</p>
+                </span>
+                <ChevronRight size={18} color="var(--text-muted)" />
+              </button>
 
-            <div className="settings-row" style={{ cursor: "default" }}>
-              <span className="icon">
-                <Moon size={18} />
-              </span>
-              <span className="body">
-                <p className="title">Appearance</p>
-                <p className="sub">Choose how Sanwo looks</p>
-              </span>
-              <AppearanceButton />
-            </div>
+              <div className="settings-row" style={{ cursor: "default" }}>
+                <span className="icon">
+                  <Moon size={18} />
+                </span>
+                <span className="body">
+                  <p className="title">Appearance</p>
+                  <p className="sub">Choose how Sanwo looks</p>
+                </span>
+                <AppearanceButton />
+              </div>
 
-            <div className="settings-row" style={{ cursor: "default" }}>
-              <span className="icon">
-                <Download size={18} />
-              </span>
-              <span className="body">
-                <p className="title">Export CSV</p>
-                <p className="sub">Download all debts as a spreadsheet</p>
-              </span>
-              <button
-                type="button"
-                className="sanwo-btn sanwo-btn--secondary"
-                onClick={this.exportCsv}
-              >
-                Export
+              <div className="settings-row" style={{ cursor: "default" }}>
+                <span className="icon">
+                  <Download size={18} />
+                </span>
+                <span className="body">
+                  <p className="title">Export CSV</p>
+                  <p className="sub">Download all debts as a spreadsheet</p>
+                </span>
+                <PendingButton
+                  className="sanwo-btn sanwo-btn--secondary"
+                  pending={exporting}
+                  idleLabel="Export"
+                  pendingLabel="Exporting…"
+                  onClick={this.exportCsv}
+                />
+              </div>
+
+              <div className="settings-row" style={{ cursor: "default" }}>
+                <span className="icon danger">
+                  <Trash2 size={18} />
+                </span>
+                <span className="body">
+                  <p className="title">Your data</p>
+                  <p className="sub">Remove every record and repayment</p>
+                </span>
+                <button
+                  type="button"
+                  className="sanwo-btn sanwo-btn--danger"
+                  onClick={() => this.open("clear")}
+                  disabled={exporting}
+                >
+                  <Trash2 size={14} /> Clear
+                </button>
+              </div>
+
+              <button type="button" className="settings-row" onClick={() => this.open("security")}>
+                <span className="icon">
+                  <Lock size={18} />
+                </span>
+                <span className="body">
+                  <p className="title">Security</p>
+                  <p className="sub">Keep your account safe</p>
+                </span>
+                <ChevronRight size={18} color="var(--text-muted)" />
+              </button>
+
+              <Link to="/privacy" className="settings-row">
+                <span className="icon">
+                  <Shield size={18} />
+                </span>
+                <span className="body">
+                  <p className="title">Privacy policy</p>
+                  <p className="sub">How Sanwo handles your data</p>
+                </span>
+                <ChevronRight size={18} color="var(--text-muted)" />
+              </Link>
+
+              <div className="settings-row" style={{ cursor: "default" }}>
+                <span className="icon">
+                  <LogOut size={18} />
+                </span>
+                <span className="body">
+                  <p className="title">Sign out</p>
+                  <p className="sub">End your session on this device</p>
+                </span>
+                <button
+                  type="button"
+                  className="sanwo-btn sanwo-btn--secondary"
+                  onClick={() => this.open("logout")}
+                >
+                  Sign out
+                </button>
+              </div>
+
+              <button type="button" className="settings-row" onClick={() => this.open("delete")}>
+                <span className="icon danger">
+                  <AlertTriangle size={18} />
+                </span>
+                <span className="body danger">
+                  <p className="title">Danger zone</p>
+                  <p className="sub">Delete your account permanently</p>
+                </span>
+                <ChevronRight size={18} color="var(--danger)" />
               </button>
             </div>
-
-            <div className="settings-row" style={{ cursor: "default" }}>
-              <span className="icon danger">
-                <Trash2 size={18} />
-              </span>
-              <span className="body">
-                <p className="title">Your data</p>
-                <p className="sub">Remove every record and repayment</p>
-              </span>
-              <button
-                type="button"
-                className="sanwo-btn sanwo-btn--danger"
-                onClick={() => this.open("clear")}
-              >
-                <Trash2 size={14} /> Clear
-              </button>
-            </div>
-
-            <button type="button" className="settings-row" onClick={() => this.open("security")}>
-              <span className="icon">
-                <Lock size={18} />
-              </span>
-              <span className="body">
-                <p className="title">Security</p>
-                <p className="sub">Keep your account safe</p>
-              </span>
-              <ChevronRight size={18} color="var(--text-muted)" />
-            </button>
-
-            <Link to="/privacy" className="settings-row">
-              <span className="icon">
-                <Shield size={18} />
-              </span>
-              <span className="body">
-                <p className="title">Privacy policy</p>
-                <p className="sub">How Sanwo handles your data</p>
-              </span>
-              <ChevronRight size={18} color="var(--text-muted)" />
-            </Link>
-
-            <div className="settings-row" style={{ cursor: "default" }}>
-              <span className="icon">
-                <LogOut size={18} />
-              </span>
-              <span className="body">
-                <p className="title">Sign out</p>
-                <p className="sub">End your session on this device</p>
-              </span>
-              <button
-                type="button"
-                className="sanwo-btn sanwo-btn--secondary"
-                onClick={() => this.open("logout")}
-              >
-                Sign out
-              </button>
-            </div>
-
-            <button type="button" className="settings-row" onClick={() => this.open("delete")}>
-              <span className="icon danger">
-                <AlertTriangle size={18} />
-              </span>
-              <span className="body danger">
-                <p className="title">Danger zone</p>
-                <p className="sub">Delete your account permanently</p>
-              </span>
-              <ChevronRight size={18} color="var(--danger)" />
-            </button>
-          </div>
+          )}
         </div>
         {this.renderDialog()}
       </AppShell>

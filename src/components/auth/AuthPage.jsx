@@ -5,6 +5,7 @@ import Joi from "joi-browser";
 import authService from "../../services/authService";
 import { register } from "../../services/userService";
 import GoogleButton from "./GoogleButton";
+import AuthSubmitButton from "./AuthSubmitButton";
 import "../../styles/auth.scss";
 
 class AuthPage extends Component {
@@ -14,6 +15,7 @@ class AuthPage extends Component {
     register: { email: "", password: "", name: "" },
     errors: {},
     formError: "",
+    submitting: false,
   };
 
   loginSchema = {
@@ -35,6 +37,7 @@ class AuthPage extends Component {
   }
 
   setMode = (mode) => {
+    if (this.state.submitting) return;
     this.setState({ mode, errors: {}, formError: "" });
     this.props.history.replace(mode === "login" ? "/login" : "/register");
   };
@@ -53,6 +56,8 @@ class AuthPage extends Component {
 
   submitLogin = async (e) => {
     e.preventDefault();
+    if (this.state.submitting) return;
+
     const { error } = Joi.validate(this.state.login, this.loginSchema, {
       abortEarly: false,
     });
@@ -61,9 +66,11 @@ class AuthPage extends Component {
       error.details.forEach((d) => {
         errors[d.path[0]] = d.message;
       });
-      this.setState({ errors });
+      this.setState({ errors, formError: "" });
       return;
     }
+
+    this.setState({ submitting: true, formError: "", errors: {} });
     try {
       await trackPromise(
         authService.login(this.state.login.identifier, this.state.login.password)
@@ -72,6 +79,7 @@ class AuthPage extends Component {
       window.location = state && state.from ? state.from.pathname : "/";
     } catch (ex) {
       this.setState({
+        submitting: false,
         formError: this.friendlyAuthError(
           (ex.response && ex.response.data) || "Invalid email or password"
         ),
@@ -81,6 +89,8 @@ class AuthPage extends Component {
 
   submitRegister = async (e) => {
     e.preventDefault();
+    if (this.state.submitting) return;
+
     const { error } = Joi.validate(this.state.register, this.registerSchema, {
       abortEarly: false,
     });
@@ -89,9 +99,11 @@ class AuthPage extends Component {
       error.details.forEach((d) => {
         errors[d.path[0]] = d.message;
       });
-      this.setState({ errors });
+      this.setState({ errors, formError: "" });
       return;
     }
+
+    this.setState({ submitting: true, formError: "", errors: {} });
     try {
       const { data } = await trackPromise(register(this.state.register));
       authService.saveCurrentUser(data);
@@ -99,6 +111,7 @@ class AuthPage extends Component {
       window.location = "/";
     } catch (ex) {
       this.setState({
+        submitting: false,
         formError: this.friendlyAuthError(
           (ex.response && ex.response.data) || "Could not create account"
         ),
@@ -109,11 +122,7 @@ class AuthPage extends Component {
   render() {
     if (authService.isLoggedIn()) return <Redirect to="/" />;
 
-    const { mode, login, register: reg, errors, formError } = this.state;
-    const seenOnboarding = localStorage.getItem("sanwo-onboarded") === "true";
-    if (!seenOnboarding && this.props.location.pathname !== "/onboarding") {
-      // show onboarding first for brand-new visitors landing on auth
-    }
+    const { mode, login, register: reg, errors, formError, submitting } = this.state;
 
     return (
       <div className="auth-page">
@@ -133,6 +142,7 @@ class AuthPage extends Component {
               type="button"
               className={mode === "login" ? "active" : ""}
               onClick={() => this.setMode("login")}
+              disabled={submitting}
             >
               Sign in
             </button>
@@ -140,6 +150,7 @@ class AuthPage extends Component {
               type="button"
               className={mode === "register" ? "active" : ""}
               onClick={() => this.setMode("register")}
+              disabled={submitting}
             >
               Create account
             </button>
@@ -157,6 +168,7 @@ class AuthPage extends Component {
                   onChange={this.handleLoginChange}
                   placeholder="you@example.com"
                   autoComplete="email"
+                  disabled={submitting}
                 />
                 {errors.identifier && (
                   <div className="sanwo-error">{errors.identifier}</div>
@@ -171,13 +183,16 @@ class AuthPage extends Component {
                   value={login.password}
                   onChange={this.handleLoginChange}
                   autoComplete="current-password"
+                  disabled={submitting}
                 />
                 {errors.password && <div className="sanwo-error">{errors.password}</div>}
               </div>
               {formError && <div className="sanwo-error">{formError}</div>}
-              <button type="submit" className="sanwo-btn sanwo-btn--primary sanwo-btn--block">
-                Sign in
-              </button>
+              <AuthSubmitButton
+                pending={submitting}
+                idleLabel="Sign in"
+                pendingLabel="Signing in…"
+              />
               <p style={{ textAlign: "center", marginTop: "0.85rem" }}>
                 <Link to="/forgetpassword" style={{ color: "var(--sanwo-green-text)" }}>
                   Forgot your password?
@@ -195,6 +210,7 @@ class AuthPage extends Component {
                   onChange={this.handleRegisterChange}
                   placeholder="e.g. Ada"
                   autoComplete="name"
+                  disabled={submitting}
                 />
                 <p className="auth-helper">
                   Shown in the app; doesn&apos;t need to be unique.
@@ -210,6 +226,7 @@ class AuthPage extends Component {
                   onChange={this.handleRegisterChange}
                   placeholder="you@example.com"
                   autoComplete="email"
+                  disabled={submitting}
                 />
                 {errors.email && <div className="sanwo-error">{errors.email}</div>}
               </div>
@@ -222,19 +239,31 @@ class AuthPage extends Component {
                   value={reg.password}
                   onChange={this.handleRegisterChange}
                   autoComplete="new-password"
+                  disabled={submitting}
                 />
                 {errors.password && <div className="sanwo-error">{errors.password}</div>}
               </div>
               {formError && <div className="sanwo-error">{formError}</div>}
-              <button type="submit" className="sanwo-btn sanwo-btn--primary sanwo-btn--block">
-                Create account
-              </button>
+              <AuthSubmitButton
+                pending={submitting}
+                idleLabel="Create account"
+                pendingLabel="Creating account…"
+              />
             </form>
           )}
 
           <div className="auth-or">OR</div>
           <GoogleButton
-            onError={(msg) => this.setState({ formError: msg })}
+            disabled={submitting}
+            onPendingChange={(googlePending) => {
+              if (googlePending) this.setState({ submitting: true, formError: "" });
+            }}
+            onError={(msg) =>
+              this.setState({
+                formError: msg,
+                submitting: false,
+              })
+            }
             onSuccess={() => {
               localStorage.setItem("sanwo-onboarded", "true");
               window.location = "/";
@@ -248,12 +277,13 @@ class AuthPage extends Component {
                 <button
                   type="button"
                   onClick={() => this.setMode("register")}
+                  disabled={submitting}
                   style={{
                     background: "none",
                     border: "none",
                     color: "var(--sanwo-green-text)",
                     fontWeight: 600,
-                    cursor: "pointer",
+                    cursor: submitting ? "not-allowed" : "pointer",
                     padding: 0,
                   }}
                 >
@@ -266,12 +296,13 @@ class AuthPage extends Component {
                 <button
                   type="button"
                   onClick={() => this.setMode("login")}
+                  disabled={submitting}
                   style={{
                     background: "none",
                     border: "none",
                     color: "var(--sanwo-green-text)",
                     fontWeight: 600,
-                    cursor: "pointer",
+                    cursor: submitting ? "not-allowed" : "pointer",
                     padding: 0,
                   }}
                 >

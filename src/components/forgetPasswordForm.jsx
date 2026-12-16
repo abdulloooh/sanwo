@@ -5,6 +5,7 @@ import { trackPromise } from "react-promise-tracker";
 import authService from "../services/authService";
 import { forgetPassword } from "../services/userService";
 import Form from "./common/form";
+import AuthSubmitButton from "./auth/AuthSubmitButton";
 import "../styles/auth.scss";
 
 class ForgetPassword extends Form {
@@ -12,35 +13,54 @@ class ForgetPassword extends Form {
     data: { email: "" },
     errors: {},
     mailSent: "",
+    submitting: false,
   };
 
   schema = {
     email: Joi.string().email({ minDomainSegments: 2 }).required().label("Email"),
   };
 
-  async doSubmit() {
+  handleSubmit = async (e) => {
+    e.preventDefault();
+    if (this.state.submitting) return;
+
+    const errors = this.validate();
+    this.setState({ errors: errors || {} });
+    if (errors) return;
+
+    this.setState({ submitting: true, mailSent: "" });
     try {
       await trackPromise(forgetPassword(this.state.data));
       this.setState({
+        submitting: false,
         mailSent:
           "If that email is registered, a reset link has been sent. Follow it to set a new password.",
         data: { email: "" },
       });
     } catch (ex) {
+      const next = { submitting: false };
       if (ex.response && ex.response.status === 400) {
-        const errors = { ...this.state.errors };
         const raw = ex.response.data;
-        errors.email =
-          typeof raw === "string" && /username/i.test(raw)
-            ? "Check your email and try again"
-            : raw || "Check your email and try again";
-        this.setState({ errors });
+        next.errors = {
+          ...this.state.errors,
+          email:
+            typeof raw === "string" && /username/i.test(raw)
+              ? "Check your email and try again"
+              : raw || "Check your email and try again",
+        };
+      } else {
+        next.errors = {
+          ...this.state.errors,
+          email: "Could not send reset link. Try again.",
+        };
       }
+      this.setState(next);
     }
-  }
+  };
 
   render() {
     if (authService.isLoggedIn()) return <Redirect to="/" />;
+    const { submitting } = this.state;
 
     return (
       <div className="auth-page">
@@ -80,14 +100,17 @@ class ForgetPassword extends Form {
                 onChange={this.handleChange}
                 placeholder="you@example.com"
                 autoComplete="email"
+                disabled={submitting}
               />
               {this.state.errors.email && (
                 <div className="sanwo-error">{this.state.errors.email}</div>
               )}
             </div>
-            <button type="submit" className="sanwo-btn sanwo-btn--primary sanwo-btn--block">
-              Send reset link
-            </button>
+            <AuthSubmitButton
+              pending={submitting}
+              idleLabel="Send reset link"
+              pendingLabel="Sending reset link…"
+            />
           </form>
           <div className="auth-footer">
             <Link to="/login">Back to sign in</Link>
