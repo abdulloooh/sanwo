@@ -18,7 +18,7 @@ import {
   Shield,
 } from "lucide-react";
 import AppShell from "../layout/AppShell";
-import NeedsEmailBanner from "../common/NeedsEmailBanner";
+import MissingDetailsBanners from "../common/MissingDetailsBanners";
 import PendingButton from "../common/PendingButton";
 import PageLoading from "../common/PageLoading";
 import { useTheme } from "../../contexts/ThemeContext";
@@ -63,11 +63,17 @@ class SettingsPage extends Component {
     saving: false,
     exporting: false,
     error: "",
+    bannerKey: 0,
   };
 
   async componentDidMount() {
     try {
       const { data } = await trackPromise(getUser());
+      authService.syncProfileFlags(data);
+      const openContacts =
+        this.props.location &&
+        (this.props.location.pathname === "/nextofkin" ||
+          (this.props.location.search || "").includes("contacts=1"));
       this.setState({
         loading: false,
         user: data,
@@ -80,6 +86,7 @@ class SettingsPage extends Component {
           backup1: data.backup1 || "",
           backup2: data.backup2 || "",
         },
+        dialog: openContacts ? "contacts" : null,
       });
     } catch (ex) {
       this.setState({ loading: false });
@@ -109,11 +116,17 @@ class SettingsPage extends Component {
           name: profile.name || undefined,
         })
       );
+      authService.saveCurrentUser({
+        email: profile.email || "",
+        name: profile.name || "",
+        needsEmail: !String(profile.email || "").trim(),
+      });
       toast.success("Profile updated");
       this.setState({
         saving: false,
         dialog: null,
         user: { ...this.state.user, ...profile },
+        bannerKey: this.state.bannerKey + 1,
       });
     } catch (ex) {
       this.setState({
@@ -131,7 +144,11 @@ class SettingsPage extends Component {
       await trackPromise(updateNextOfKin(this.state.contacts));
       authService.saveCurrentUser({ nextOfKins: true });
       toast.success("Trusted contacts saved");
-      this.setState({ saving: false, dialog: null });
+      this.setState({
+        saving: false,
+        dialog: null,
+        bannerKey: this.state.bannerKey + 1,
+      });
     } catch (ex) {
       this.setState({
         saving: false,
@@ -513,12 +530,15 @@ class SettingsPage extends Component {
   }
 
   render() {
-    const { loading, exporting } = this.state;
+    const { loading, exporting, bannerKey } = this.state;
 
     return (
       <AppShell>
         <div className="sanwo-page">
-          <NeedsEmailBanner />
+          <MissingDetailsBanners
+            key={bannerKey}
+            onOpenContacts={() => this.open("contacts")}
+          />
           <div className="sanwo-eyebrow">Make it yours</div>
           <h1 className="sanwo-page-title">
             Account settings

@@ -11,7 +11,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import AppShell from "../layout/AppShell";
-import NeedsEmailBanner from "../common/NeedsEmailBanner";
+import MissingDetailsBanners from "../common/MissingDetailsBanners";
 import PageLoading from "../common/PageLoading";
 import { getDebts } from "../../services/debtService";
 import { getIndividualSummary } from "../../services/individualService";
@@ -102,7 +102,7 @@ class OverviewPage extends Component {
     return (
       <AppShell>
         <div className="sanwo-page">
-          <NeedsEmailBanner />
+          <MissingDetailsBanners />
           <div className="overview-hero">
             <div>
               <div className="sanwo-eyebrow">A clearer picture</div>

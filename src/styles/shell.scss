@@ -376,6 +376,69 @@
   line-height: 1.4;
 }
 
+.missing-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.missing-details__card {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+}
+
+.missing-details__icon {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--warning);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.missing-details__body {
+  flex: 1;
+  min-width: 0;
+
+  strong {
+    display: block;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+  }
+
+  p {
+    margin: 0.25rem 0 0.7rem;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+}
+
+.missing-details__form {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+
+  .sanwo-input {
+    flex: 1 1 180px;
+  }
+}
+
+.missing-details__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .sanwo-badge {
   display: inline-flex;
   align-items: center;
