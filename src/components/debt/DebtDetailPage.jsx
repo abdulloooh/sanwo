@@ -333,7 +333,7 @@ class DebtDetailPage extends Component {
             </div>
             {debt.partyEmail && (
               <div className="full">
-                <div className="label">Email</div>
+                <div className="label">Their email</div>
                 <div className="value">{debt.partyEmail}</div>
               </div>
             )}

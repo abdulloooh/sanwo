@@ -156,7 +156,7 @@ export function exportDebtsCsv(debts) {
     "Date Incurred",
     "Date Due",
     "Status",
-    "Party Email",
+    "Their email",
   ];
   const rows = filterRealDebts(debts).map((d) => [
     d.name || "",

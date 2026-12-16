@@ -37,7 +37,7 @@ class DebtFormPage extends Component {
     dateIncurred: Joi.date().required().label("Date incurred"),
     dateDue: Joi.date().required().label("Date due"),
     status: Joi.string().valid("cr", "dr").required(),
-    partyEmail: Joi.string().email().allow("").optional().label("Party email"),
+    partyEmail: Joi.string().email().allow("").optional().label("Their email"),
     repayments: Joi.any().optional(),
     paid: Joi.any().optional(),
     remaining: Joi.any().optional(),
@@ -265,16 +265,20 @@ class DebtFormPage extends Component {
               </div>
 
               <div className="sanwo-field">
-                <label className="sanwo-label">Party email (for reminders)</label>
+                <label className="sanwo-label">Their email (optional)</label>
                 <input
                   className="sanwo-input"
                   name="partyEmail"
                   type="email"
                   value={data.partyEmail}
                   onChange={this.handleChange}
-                  placeholder="optional@email.com"
+                  placeholder="name@email.com"
                   disabled={saving}
                 />
+                <p className="sanwo-hint">
+                  We&apos;ll email them one reminder on the due date. Leave blank to keep this
+                  record private to you.
+                </p>
                 {errors.partyEmail && (
                   <div className="sanwo-error">{errors.partyEmail}</div>
                 )}
