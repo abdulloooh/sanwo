@@ -478,6 +478,11 @@
   }
 }
 
+.install-prompt__inline-icon {
+  display: inline;
+  vertical-align: -0.15em;
+}
+
 .install-prompt__actions {
   display: flex;
   align-items: center;

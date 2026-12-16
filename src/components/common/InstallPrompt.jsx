@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Download, Share, X } from "lucide-react";
+import { Download, MoreVertical, Share, X } from "lucide-react";
 
 const SESSION_KEY = "sanwo-install-dismissed";
 
@@ -18,32 +18,30 @@ function isIos() {
 export default function InstallPrompt() {
   const [deferred, setDeferred] = useState(null);
   const [visible, setVisible] = useState(false);
-  const [iosHint, setIosHint] = useState(false);
+  const [ios, setIos] = useState(false);
 
   useEffect(() => {
     if (isStandalone()) return undefined;
     if (sessionStorage.getItem(SESSION_KEY) === "1") return undefined;
 
+    setIos(isIos());
+    // Always show for non-installed browsers — Chrome often withholds
+    // beforeinstallprompt after an uninstall until engagement criteria reset.
+    setVisible(true);
+
     const onBeforeInstall = (e) => {
       e.preventDefault();
       setDeferred(e);
-      setIosHint(false);
       setVisible(true);
     };
 
     const onInstalled = () => {
       setDeferred(null);
       setVisible(false);
-      setIosHint(false);
     };
 
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
     window.addEventListener("appinstalled", onInstalled);
-
-    if (isIos()) {
-      setIosHint(true);
-      setVisible(true);
-    }
 
     return () => {
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
@@ -70,24 +68,31 @@ export default function InstallPrompt() {
     setVisible(false);
   };
 
+  const canOneTap = Boolean(deferred);
+
   return (
     <div className="sanwo-page install-prompt-slot">
       <div className="install-prompt" role="dialog" aria-label="Install Sanwo">
         <div className="install-prompt__body">
-          <strong>{iosHint ? "Add Sanwo to your Home Screen" : "Install Sanwo"}</strong>
+          <strong>{ios ? "Add Sanwo to your Home Screen" : "Install Sanwo"}</strong>
           <p>
-            {iosHint ? (
+            {canOneTap ? (
+              <>Install the app for quicker access and a full-screen experience.</>
+            ) : ios ? (
               <>
-                Tap <Share size={14} style={{ verticalAlign: "middle" }} /> Share, then{" "}
-                <em>Add to Home Screen</em>.
+                Tap <Share size={14} className="install-prompt__inline-icon" aria-hidden="true" />{" "}
+                Share, then <em>Add to Home Screen</em>.
               </>
             ) : (
-              <>Install the app for quicker access and a full-screen experience.</>
+              <>
+                Tap <MoreVertical size={14} className="install-prompt__inline-icon" aria-hidden="true" />{" "}
+                then <em>Install app</em> (or <em>Add to Home screen</em>).
+              </>
             )}
           </p>
         </div>
         <div className="install-prompt__actions">
-          {!iosHint && deferred && (
+          {canOneTap && (
             <button type="button" className="sanwo-btn sanwo-btn--primary" onClick={install}>
               <Download size={16} /> Install
             </button>
