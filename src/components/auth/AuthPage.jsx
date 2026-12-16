@@ -17,7 +17,7 @@ class AuthPage extends Component {
   };
 
   loginSchema = {
-    identifier: Joi.string().min(1).max(255).required().label("Email or username"),
+    identifier: Joi.string().email().required().label("Email"),
     password: Joi.string().min(5).max(255).required().label("Password"),
   };
 
@@ -26,6 +26,13 @@ class AuthPage extends Component {
     password: Joi.string().min(5).max(255).required().label("Password"),
     name: Joi.string().min(1).max(100).allow("").optional().label("Name"),
   };
+
+  friendlyAuthError(raw) {
+    const msg = typeof raw === "string" ? raw : "";
+    if (!msg) return "Invalid email or password";
+    if (/username/i.test(msg)) return "Invalid email or password";
+    return msg;
+  }
 
   setMode = (mode) => {
     this.setState({ mode, errors: {}, formError: "" });
@@ -65,7 +72,9 @@ class AuthPage extends Component {
       window.location = state && state.from ? state.from.pathname : "/";
     } catch (ex) {
       this.setState({
-        formError: (ex.response && ex.response.data) || "Login failed",
+        formError: this.friendlyAuthError(
+          (ex.response && ex.response.data) || "Invalid email or password"
+        ),
       });
     }
   };
@@ -90,7 +99,9 @@ class AuthPage extends Component {
       window.location = "/";
     } catch (ex) {
       this.setState({
-        formError: (ex.response && ex.response.data) || "Registration failed",
+        formError: this.friendlyAuthError(
+          (ex.response && ex.response.data) || "Could not create account"
+        ),
       });
     }
   };
@@ -137,14 +148,15 @@ class AuthPage extends Component {
           {mode === "login" ? (
             <form onSubmit={this.submitLogin}>
               <div className="sanwo-field">
-                <label className="sanwo-label">Email or username</label>
+                <label className="sanwo-label">Email</label>
                 <input
                   className="sanwo-input"
                   name="identifier"
+                  type="email"
                   value={login.identifier}
                   onChange={this.handleLoginChange}
                   placeholder="you@example.com"
-                  autoComplete="username"
+                  autoComplete="email"
                 />
                 {errors.identifier && (
                   <div className="sanwo-error">{errors.identifier}</div>
@@ -181,8 +193,12 @@ class AuthPage extends Component {
                   name="name"
                   value={reg.name}
                   onChange={this.handleRegisterChange}
-                  placeholder="Optional"
+                  placeholder="e.g. Ada"
+                  autoComplete="name"
                 />
+                <p className="auth-helper">
+                  Shown in the app; doesn&apos;t need to be unique.
+                </p>
               </div>
               <div className="sanwo-field">
                 <label className="sanwo-label">Email</label>

@@ -23,13 +23,17 @@ class ForgetPassword extends Form {
       await trackPromise(forgetPassword(this.state.data));
       this.setState({
         mailSent:
-          "If your details are right, a link has been sent to your email. Follow it to reset your password.",
+          "If that email is registered, a reset link has been sent. Follow it to set a new password.",
         data: { email: "" },
       });
     } catch (ex) {
       if (ex.response && ex.response.status === 400) {
         const errors = { ...this.state.errors };
-        errors.email = ex.response.data;
+        const raw = ex.response.data;
+        errors.email =
+          typeof raw === "string" && /username/i.test(raw)
+            ? "Check your email and try again"
+            : raw || "Check your email and try again";
         this.setState({ errors });
       }
     }
@@ -75,6 +79,7 @@ class ForgetPassword extends Form {
                 value={this.state.data.email || ""}
                 onChange={this.handleChange}
                 placeholder="you@example.com"
+                autoComplete="email"
               />
               {this.state.errors.email && (
                 <div className="sanwo-error">{this.state.errors.email}</div>
